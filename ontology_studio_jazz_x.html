@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ontology Studio | JazzX Builder Studio</title>
+  <style>
+    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#20283a;background:#f5f7fb;text-rendering:optimizeLegibility;--blue:#3156cf;--blue2:#eaf0ff;--navy:#111b36;--muted:#748097;--line:#e2e7f0;--surface:#fff;--soft:#f8f9fc;--green:#14764a;--greenbg:#e9f7ef;--orange:#b66a0b;--orangebg:#fff4e2;--shadow:0 1px 3px #1823420b}
+    *{box-sizing:border-box}body{margin:0;font-size:13px;color:#20283a}button,input,textarea,select{font:inherit;color:#20283a}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #b9c9ff;outline-offset:1px}.line.reverse{transform:scaleX(-1);transform-origin:center}
+    .top{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:12px}.mark{width:29px;height:29px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}.brand{font-weight:760;font-size:17px}.brand em{font-style:normal;color:#f05c40}.divider{height:24px;border-left:1px solid var(--line);margin:0 4px}.builder{color:#45516a;font-weight:600}.topright{margin-left:auto;display:flex;align-items:center;gap:9px;color:#637089}.topchip{border:1px solid var(--line);border-radius:7px;padding:7px 10px;background:#fff}
+    .shell{min-height:calc(100vh - 60px);display:grid;grid-template-columns:225px minmax(480px,1fr) 330px}.sidebar{background:#fff;border-right:1px solid var(--line);padding:19px 12px}.sidehead{display:flex;align-items:center;justify-content:space-between;padding:0 8px 14px}.sidehead strong{font-size:13px}.tiny{font-size:11px;color:var(--muted)}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:#929caf;padding:11px 9px 6px}.nav{display:flex;width:100%;border:0;background:transparent;align-items:center;text-align:left;gap:9px;padding:9px;border-radius:7px;color:#556178}.nav:hover{background:#f5f7fb}.nav.active{background:var(--blue2);color:var(--blue);font-weight:700}.ico{width:20px;height:20px;border-radius:5px;background:#edf1f8;display:grid;place-items:center;font-weight:700;font-size:11px;flex:0 0 20px}.nav.active .ico{background:#dce6ff}.count{margin-left:auto;font-size:10px;color:#818da2}.tree-caption{padding:13px 9px 5px;color:#98a2b3;font-size:9px;letter-spacing:.06em;text-transform:uppercase}.catalog-select{width:calc(100% - 16px);margin:0 8px;border:1px solid #d5dbe6;border-radius:6px;background:#fff;padding:8px;color:#34415a;font-weight:650}.contextbox{margin:21px 5px 0;padding:11px;background:#f8f9fc;border:1px solid var(--line);border-radius:8px}.contextbox label{display:block;color:var(--muted);font-size:10px;font-weight:700;margin-bottom:6px}.contextbox select{width:100%;border:1px solid #d5dbe6;border-radius:6px;background:#fff;padding:7px;color:#34415a}
+    main{padding:22px 23px;min-width:0}.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:17px}.crumb{font-size:11px;color:var(--muted);margin-bottom:6px}.pagehead h1{font-size:22px;letter-spacing:-.4px;margin:0;color:#111b36;font-weight:700}.subhead{color:#69758b;margin:5px 0 0;font-size:12px}.actions{display:flex;gap:7px}.btn{border:1px solid #d5dbe6;background:#fff;color:#3f4a60;padding:8px 11px;border-radius:7px;font-weight:650;font-size:12px}.btn:hover{background:#f7f8fb}.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.primary:hover{background:#2749ba}.btn.ghost{border-color:transparent;background:transparent}.btn.small{padding:6px 8px;font-size:11px}.pill{display:inline-flex;align-items:center;border-radius:99px;padding:4px 8px;background:#eef1f6;color:#5c6880;font-size:10px;font-weight:700}.pill.blue{background:#e9efff;color:#3156cf}.pill.green{background:var(--greenbg);color:var(--green)}.pill.orange{background:var(--orangebg);color:var(--orange)}.search-wrap{position:relative;width:290px}.search-input{width:100%;border:1.5px solid #9aa8c7;border-radius:7px;padding:6px 11px;font-size:12px;background:#fff;color:#111b36}.search-results{position:absolute;top:100%;left:0;right:0;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px #10182822;max-height:260px;overflow:auto;display:none;z-index:40}.search-results.show{display:block}.search-item{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:#fff;color:#111b36;font-weight:500;padding:8px 10px;text-align:left;font-size:12px;border-bottom:1px solid #f2f4f8}.search-item b{color:#111b36;font-weight:600}.search-item:hover{background:#eef3ff;color:#111b36}.chip-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.chip{display:inline-flex;align-items:center;gap:5px;background:#eef1f6;border:1px solid #d5dbe6;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;color:#34415a}.chip button{border:0;background:none;padding:0;font-size:12px;color:#6c7890;line-height:1}
+    .summary{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:9px;padding:11px 13px;display:flex;align-items:center;gap:11px;margin-bottom:14px}.summary-icon{width:30px;height:30px;border-radius:7px;background:#e8eeff;color:#3156cf;display:grid;place-items:center;font-weight:800}.summary strong{font-size:12px}.summary .muted{color:var(--muted);font-size:11px;margin-left:5px}.summary .right{margin-left:auto;display:flex;align-items:center;gap:6px}
+    .canvas{background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:var(--shadow);overflow:hidden}.canvashead{height:45px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 13px;gap:8px}.canvashead strong{font-size:12px}.canvashead .grow{flex:1}.graph{height:310px;position:relative;overflow:hidden;background-color:#fbfcfe;background-image:radial-gradient(#e1e6ef 1px,transparent 1px);background-size:17px 17px;border-bottom:1px solid var(--line)}.graph-stage{position:absolute;inset:10px 0 28px}.graph-stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.graph-stage svg>path{fill:none;stroke:#7d92d7;stroke-width:2.5;marker-end:url(#arrowhead)}.graph-node{position:absolute;z-index:2;transform:translate(-50%,-50%);width:auto;min-width:145px;max-width:none;white-space:nowrap;background:#fff;border:1px solid #cfd8e8;border-radius:9px;box-shadow:0 3px 10px #12234a10;cursor:pointer;text-align:left;padding:11px}.graph-node:hover,.graph-node.selected{border:2px solid #6481e5}.graph-node .node-title{font-weight:700;font-size:13px;color:#111b36;display:flex;align-items:center;gap:8px}.node-icon{width:25px;height:25px;display:grid;place-items:center;border-radius:6px;background:#eaf0ff;color:#3156cf;font-weight:800}.edge-label{position:absolute;z-index:3;transform:translate(-50%,-50%);max-width:35%;padding:6px 9px;border:1px solid #d5ddf4;background:#fff;color:#3156cf;border-radius:99px;font-size:10px;font-weight:750;cursor:pointer;white-space:normal}.edge-label.selected{background:#eaf0ff;border-color:#7f96e8}.graph-caption{position:absolute;left:12px;right:12px;bottom:8px;color:#8792a6;font-size:10px}.graph-empty{color:var(--muted);font-size:12px;text-align:center;padding:25px}.catalog-select{display:block}
+    .tabs{height:43px;border-bottom:1px solid var(--line);display:flex;gap:20px;padding:0 14px}.tab{height:43px;border:0;background:none;color:#758197;font-size:11px;font-weight:700;position:relative}.tab.active{color:var(--blue)}.tab.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--blue)}.tabbody{padding:0 13px 10px}.tabletop{display:flex;justify-content:space-between;align-items:center;padding:12px 0}.tabletop strong{font-size:12px}.tabletop .tiny{margin-top:3px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;min-width:530px}th{font-size:9px;color:#858fa2;text-transform:uppercase;letter-spacing:.06em;background:#fafbfc;padding:9px 10px;border-bottom:1px solid var(--line)}td{padding:10px;border-bottom:1px solid #edf0f4;vertical-align:middle;font-size:11px}tbody tr{cursor:pointer}tbody tr:hover{background:#f8faff}tbody tr.selected{background:#eef3ff;box-shadow:inset 3px 0 var(--blue)}tbody tr:last-child td{border-bottom:0}.propertyname{font-weight:700;color:#111b36}.propertysub{font-size:10px;color:var(--muted);margin-top:3px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:#42506a}.below{margin-top:13px;font-size:10px;color:var(--muted);line-height:1.5}
+    .inspector{background:#fff;border-left:1px solid var(--line);padding:19px 16px;min-width:0}.inspecttop{display:flex;justify-content:space-between;align-items:center;padding-bottom:13px;border-bottom:1px solid var(--line)}.inspecttop strong{font-size:13px}.inspecttop button{border:0;background:none;color:#6c7890;font-size:18px}.inspect-title{display:flex;align-items:center;gap:9px;padding:15px 0 12px}.inspect-title h2{font-size:16px;margin:0}.inspect-title p{font-size:10px;color:var(--muted);margin:4px 0 0}.sectionlabel{font-size:10px;font-weight:800;color:#78849b;text-transform:uppercase;letter-spacing:.07em;margin:17px 0 8px}.formgroup{margin:10px 0}.formgroup label{display:block;color:#59667e;font-size:10px;font-weight:700;margin-bottom:5px}.formgroup input,.formgroup select,.formgroup textarea{width:100%;border:1px solid #d6dce7;border-radius:6px;padding:8px 9px;background:#fff;color:#26324a;font-size:11px}.formgroup textarea{min-height:60px;resize:vertical;line-height:1.45}.formgroup input[type="checkbox"]{width:auto;padding:0;margin:0;flex-shrink:0}.formgroup label:has(input[type="checkbox"]){display:flex;align-items:center;gap:8px;margin:0;cursor:pointer}.join-step{border:1px solid var(--line);background:#fbfcfe;border-radius:7px;padding:9px;margin:8px 0}.join-step-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:750;color:#536078;margin-bottom:6px}.join-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.join-grid label{display:block;font-size:9px;color:#78849b;margin:0 0 3px}.join-grid input,.join-grid select{width:100%;min-width:0;border:1px solid #d6dce7;border-radius:6px;padding:7px 8px;background:#fff;color:#26324a;font-size:11px}.save-state{display:inline-block;margin-top:7px;color:#65728a;font-size:11px}.save-state.unsaved{color:#9a5b0a;font-weight:700}.save-state.saved{color:#16734b}.history-group{margin:14px 0}.history-group h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#78849b}.history-item{border-top:1px solid var(--line);padding:9px 0;font-size:11px;line-height:1.45}.history-item time{color:var(--muted);font-size:10px;display:block;margin-top:3px}.inspector-foot{border-top:1px solid var(--line);padding-top:13px;margin-top:16px}.savehint{font-size:10px;color:var(--muted);line-height:1.45}.binding{padding:9px;background:#f7f8fb;border:1px solid var(--line);border-radius:7px;font-size:10px;line-height:1.55;color:#536078}.empty{padding:20px;color:var(--muted);font-size:11px;text-align:center}.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,20px);opacity:0;background:#16213b;color:#fff;padding:11px 15px;border-radius:8px;transition:.2s;pointer-events:none;box-shadow:0 8px 24px #10182833;z-index:50}.toast.show{opacity:1;transform:translate(-50%,0)}.modalback{position:fixed;inset:0;background:#10182866;display:none;place-items:center;z-index:30;padding:18px}.modalback.show{display:grid}.modal{width:min(680px,100%);max-height:85vh;overflow:auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 24px 70px #10182844}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modalhead h2{font-size:16px;margin:0}.modalhead button{border:0;background:none;font-size:20px}.json{white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;color:#e4e9f2;padding:15px;border-radius:8px;font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+    @media(max-width:1120px){.shell{grid-template-columns:190px minmax(430px,1fr)}.inspector{grid-column:2;border-left:0;border-top:1px solid var(--line)}.sidebar{grid-row:1 / span 2}.node.loan{left:5%}.node.borrower{right:5%}.line{left:calc(5% + 202px);right:calc(5% + 202px)}}
+    @media(max-width:760px){.top{padding:0 12px}.topright .topchip:first-child{display:none}.shell{display:block}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:9px;display:block}.eyebrow{display:none}.catalog-select{margin:0 8px 6px}.nav{white-space:nowrap;padding:8px}main{padding:16px 10px}.pagehead{display:block}.actions{margin-top:12px}.summary{flex-wrap:wrap}.summary .right{margin-left:0;width:100%}.graph{height:380px}.graph-stage{inset:10px 0 30px}.graph-node{width:auto;min-width:120px;max-width:none;white-space:nowrap;padding:8px 10px}.graph-node .node-title{font-size:11px}.edge-label{max-width:36%;font-size:9px;padding:5px}.inspector{padding:16px 13px}.pagehead h1{font-size:20px}}
+    .fm-acc-sum::-webkit-details-marker{display:none}.acc-arrow{display:inline-block;font-size:10px;color:#6c7890;transition:transform .15s ease}details[open]>summary .acc-arrow{transform:rotate(90deg)}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="mark">J</div><div class="brand">Jazz<span><em>X</em></span></div><div class="divider"></div><div class="builder">Builder Studio</div><div class="topright"><div class="search-wrap"><input class="search-input" id="globalSearch" placeholder="Search entities, properties, aliases..." autocomplete="off"><div class="search-results" id="globalSearchResults"></div></div><span class="topchip">Knowledge Hub ▾</span><span>Meher · Admin</span></div></header>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sidehead"><strong>Ontology Studio</strong></div>
+      <div class="eyebrow">Catalog</div><select class="catalog-select" id="catalogSelect" aria-label="Select ontology catalog"></select>
+      <div class="tree-caption" id="objectCaption">Entities</div><div id="entityNav"></div><button class="nav" id="addObject"><span class="ico">＋</span>Add entity</button>
+      
+    </aside>
+    <main>
+      <div class="pagehead"><div><div class="crumb">Knowledge Hub / Ontology Studio / Catalog</div><h1 id="catalogHeading">Mortgage Lending</h1><p class="subhead" id="catalogDescription">Define business objects and how they relate. Select an object to edit its meaning and source-field bindings.</p><span id="draftState" class="save-state" role="status" aria-live="polite">No unsaved changes</span></div><div class="actions" style="flex-shrink:0;"><button class="btn" style="white-space:nowrap;" id="openGenModalBtn">Import</button><button class="btn" style="white-space:nowrap;" id="openTestModalBtn">Test</button><button class="btn" style="white-space:nowrap;" id="saveDraft">Save draft</button><button class="btn primary" style="white-space:nowrap;" id="publish">Publish</button></div></div>
+      <div class="summary"><span class="muted" id="versionLabel" style="margin-left:0;">Published v1.0 · Draft r0</span><span class="pill green" id="entityCount">2 objects</span><span class="pill blue" id="relationshipCount">1 relationship</span><div class="right"><button class="btn small" id="viewHistory">History</button><button class="btn small" id="viewJson">JSON Spec</button><button class="btn small" id="resetDemoBtn" title="Reset prototype back to initial demo state">Reset demo</button></div></div>
+      <section class="canvas">
+        <div class="canvashead"><strong>Ontology graph</strong><span class="pill">Objects and relationships</span><span class="grow"></span><span class="tiny">Select a node or verb to edit</span></div>
+        <div class="graph" id="graph" aria-label="Ontology objects and relationships"></div>
+        <div class="tabs"><button class="tab active" data-tab="properties">Properties <span class="pill" id="propertyCount">3</span></button><button class="tab" data-tab="relationships">Relationships <span class="pill" id="relationshipTabCount">1</span></button><button class="tab" data-tab="source">Entities</button></div>
+        <div class="tabbody" id="tabbody"></div>
+      </section>
+      <div class="below">Graph shows business objects and their relationships. Object fields and source-field bindings appear in the selected object’s details. Sample changes save in this browser only.</div>
+    </main>
+    <aside class="inspector" id="inspector"></aside>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modalback" id="jsonModal" style="z-index:35;" role="dialog" aria-modal="true" aria-labelledby="jsonTitle"><div class="modal"><div class="modalhead"><h2 id="jsonTitle">Ontology definition · JSON</h2><button id="closeJson" aria-label="Close">×</button></div><p class="tiny">This is the kind of structured definition the editor maintains. KH object schema is referenced by bindings; it is not replaced by this ontology metadata.</p><pre class="json" id="jsonContent"></pre></div></div>
+  <div class="modalback" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle"><div class="modal"><div class="modalhead"><h2 id="historyTitle">Version and change history</h2><button id="closeHistory" aria-label="Close">×</button></div><div id="historyContent"></div><p class="below">Prototype history is stored in this browser. The demo actor is not authenticated, and this is not an audit-grade server record.</p></div></div>
+  <div class="modalback" id="catalogModal" role="dialog" aria-modal="true" aria-labelledby="catalogModalTitle"><form class="modal" id="catalogForm"><div class="modalhead"><h2 id="catalogModalTitle">Create ontology catalog</h2><button type="button" id="closeCatalog" aria-label="Close">×</button></div><p class="tiny">Create a business-domain container. Add Knowledge Hub objects to it next.</p><div class="formgroup"><label for="newCatalogName">Catalog name</label><input id="newCatalogName" required placeholder="e.g. Equipment Finance"></div><div class="formgroup"><label for="newCatalogDescription">Description</label><textarea id="newCatalogDescription" placeholder="What business area does this catalog describe?"></textarea></div><div class="actions" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn" id="cancelCatalog">Cancel</button><button type="submit" class="btn primary">Create catalog</button></div></form></div>
+  <div class="modalback" id="objectModal" role="dialog" aria-modal="true" aria-labelledby="objectModalTitle"><form class="modal" id="objectForm"><div class="modalhead"><h2 id="objectModalTitle">Add Knowledge Hub object</h2><button type="button" id="closeObject" aria-label="Close">×</button></div><p class="tiny">Select an existing KH object to include as an ontology entity type in this catalog.</p><div class="formgroup"><label for="newObjectSource">Knowledge Hub object</label><select id="newObjectSource" required></select></div><div class="actions" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn" id="cancelObject">Cancel</button><button type="submit" class="btn primary">Add object</button></div></form></div>
+  <div class="modalback" id="relationModal" role="dialog" aria-modal="true" aria-labelledby="relationTitle"><form class="modal" id="relationForm"><div class="modalhead"><h2 id="relationTitle">Add relationship</h2><button type="button" id="closeRelation" aria-label="Close">×</button></div><p class="tiny">Choose the two entity types, give the link a business verb, and bind it to Knowledge Hub keys.</p><div class="formgroup"><label for="newRelName">Relationship verb (from → to)</label><input id="newRelName" required value="hasBorrower" placeholder="e.g. hasBorrower"></div><div class="formgroup"><label for="newRelInverse">Inverse label (to → from)</label><input id="newRelInverse" required value="isBorrowerOn" placeholder="e.g. isBorrowerOn"></div><div class="formgroup"><label for="newRelDescription">Business meaning</label><textarea id="newRelDescription" required>A loan can have one or more borrowers.</textarea></div><div class="formgroup"><label for="newRelFrom">From entity</label><select id="newRelFrom"></select></div><div class="formgroup"><label for="newRelTo">To entity</label><select id="newRelTo"></select></div><div class="formgroup"><label for="newRelCardinality">Cardinality</label><select id="newRelCardinality"><option>one-to-one</option><option>one-to-many</option><option>many-to-one</option><option selected>many-to-many</option></select></div><div class="formgroup"><label for="newRelFromField">From field (on source entity)</label><input id="newRelFromField" required value="loan_id"></div><div class="formgroup"><label for="newRelToField">To field (on target entity)</label><input id="newRelToField" required value="borrower_id"></div><div class="actions" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn" id="cancelRelation">Cancel</button><button type="submit" class="btn primary">Create relationship</button></div></form></div>
+  
+  <div class="modalback" id="entityManagerModal" role="dialog" aria-modal="true" aria-labelledby="emTitle">
+    <div class="modal" style="width:min(780px,100%);">
+      <div class="modalhead"><h2 id="emTitle">Entity Manager</h2><button type="button" id="closeEntityManager" aria-label="Close">×</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <p class="tiny" style="margin:0;">Standard fields are locked; custom fields immediately sync to Ontology Studio.</p>
+      </div>
+      <div style="background:#f8f9fc;padding:12px;border:1px solid var(--line);border-radius:8px;margin-bottom:12px;">
+        <div style="font-size:10px;font-weight:800;color:#78849b;text-transform:uppercase;margin-bottom:8px;">Configure New Field</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div class="formgroup" style="margin:0;"><label for="emFieldTitle">Field Display Title</label><input id="emFieldTitle" placeholder="e.g. Acra Non-QM Tier"></div>
+          <div class="formgroup" style="margin:0;"><label for="emFieldName">Field Name (API Key)</label><input id="emFieldName" placeholder="acra_non_qm_tier"></div>
+          <div class="formgroup" style="margin:0;"><label for="emFieldType">Field Type</label>
+            <select id="emFieldType">
+              <option value="string">Text (string)</option>
+              <option value="integer">Integer (integer)</option>
+              <option value="decimal">Number / Decimal (decimal)</option>
+              <option value="enum">Dropdown / Choices (enum)</option>
+              <option value="boolean">True / False (boolean)</option>
+              <option value="date">Date (date)</option>
+              <option value="datetime">Date &amp; Time (datetime)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px;align-items:end;">
+          <div class="formgroup" style="margin:0;"><label id="emFieldDefaultLabel" for="emFieldDefault">Default Value (optional)</label><input id="emFieldDefault" placeholder="e.g. 0 or USD"></div>
+          <div style="display:flex;gap:14px;padding-bottom:6px;font-size:11px;font-weight:600;color:#34415a;">
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="emFieldReq" style="width:auto;margin:0;"> Required</label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="emFieldUniq" style="width:auto;margin:0;"> Unique</label>
+          </div>
+          <button type="button" class="btn primary" id="emAddFieldBtn">+ Add Field</button>
+        </div>
+      </div>
+      <div class="scroll"><table style="min-width:560px;"><thead><tr><th>Title &amp; API Name</th><th>Type</th><th>Constraints &amp; Default</th><th>Governance</th><th>Action</th></tr></thead><tbody id="emFieldsBody"></tbody></table></div>
+      <div class="binding" style="margin-top:10px;"><b>System Information (Auto-Managed):</b> <span class="mono">id, created_at, updated_at, created_by, last_updated_by</span></div>
+      <div class="actions" style="justify-content:flex-end;margin-top:12px;"><button type="button" class="btn" id="closeEmBottomBtn">Close</button></div>
+    </div>
+  </div>
+
+  <div class="modalback" id="formulaModal" role="dialog" aria-modal="true" aria-labelledby="fmModalTitle">
+    <div class="modal" style="width:min(760px,100%);">
+      <div class="modalhead"><h2 id="fmModalTitle">Formula Editor</h2><button type="button" id="closeFormulaModal" aria-label="Close">×</button></div>
+            <div style="display:flex;gap:8px;align-items:center;background:#eef3ff;border:1px solid #cfd8f8;border-radius:8px;padding:8px 10px;margin-bottom:12px;">
+        <span class="pill blue" style="flex-shrink:0;">Juno AI</span>
+        <input id="junoFormulaPrompt" placeholder="Ask Juno in plain English (e.g. Divide total borrower debt by monthly income)..." style="flex:1;border:1px solid #d5dbe6;border-radius:6px;padding:6px 10px;font-size:12px;background:#fff;">
+        <button type="button" class="btn small primary" id="junoFormulaBtn" style="white-space:nowrap;">Generate</button>
+      </div>
+      <div class="formgroup" style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <label for="fmInput" style="margin:0;">Formula</label>
+          <span class="tiny" id="fmSyntaxHint"></span>
+        </div>
+        <textarea id="fmInput" style="font-family:ui-monospace,monospace;min-height:72px;font-size:12px;" placeholder="e.g. SUM(Borrower.monthly_debt_payments) / SUM(Borrower.monthly_income)"></textarea>
+        <div id="fmLivePreviewBar" style="margin-top:6px;padding:7px 10px;border-radius:6px;background:#f7f8fb;border:1px solid var(--line);font-size:11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="color:#6c7890;">Preview (LN-101):</span><strong id="fmPreviewVal" class="mono" style="color:#16213b;font-size:12px;">—</strong><span id="fmPreviewTrace" class="tiny" style="color:#6c7890;"></span></div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:12px;">
+        <span class="tiny" style="font-weight:700;margin-right:4px;">Operators:</span>
+        <button type="button" class="btn small" data-fm-tok="+" style="min-width:30px;justify-content:center;font-family:ui-monospace,monospace;">+</button><button type="button" class="btn small" data-fm-tok="-" style="min-width:30px;justify-content:center;font-family:ui-monospace,monospace;">-</button><button type="button" class="btn small" data-fm-tok="*" style="min-width:30px;justify-content:center;font-family:ui-monospace,monospace;">*</button><button type="button" class="btn small" data-fm-tok="/" style="min-width:30px;justify-content:center;font-family:ui-monospace,monospace;">/</button><button type="button" class="btn small" data-fm-tok="(" style="min-width:30px;justify-content:center;font-family:ui-monospace,monospace;">(</button><button type="button" class="btn small" data-fm-tok=")" style="min-width:30px;justify-content:center;font-family:ui-monospace,monospace;">)</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0;">
+        <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:#fafbfc;border-bottom:1px solid var(--line);"><span style="font-size:10px;font-weight:800;color:#78849b;text-transform:uppercase;">Fields</span><input id="fmFieldSearch" placeholder="Search fields..." style="width:155px;border:1px solid #d5dbe6;border-radius:6px;padding:4px 8px;font-size:11px;background:#fff;"></div>
+          <div id="fmFieldList" style="padding:6px;max-height:220px;overflow:auto;"></div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;">
+          <div style="font-size:10px;font-weight:800;color:#78849b;text-transform:uppercase;padding:9px 10px;background:#fafbfc;border-bottom:1px solid var(--line);">Functions</div>
+          <div id="fmFnList" style="padding:6px;max-height:220px;overflow:auto;"></div>
+        </div>
+      </div>
+      <div class="actions" style="justify-content:flex-end;margin-top:12px;">
+        <button type="button" class="btn" id="cancelFormulaModal">Cancel</button>
+        <button type="button" class="btn primary" id="saveFormulaModal">Apply Formula</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modalback" id="genModal" role="dialog" aria-modal="true" aria-labelledby="genTitle">
+    <div class="modal" style="width:min(680px,100%);">
+      <div class="modalhead"><h2 id="genTitle">Import to Ontology</h2><button type="button" id="closeGenModal" aria-label="Close">×</button></div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button type="button" class="btn small primary" id="genModeDocBtn">Upload PDF / JSON</button>
+        <button type="button" class="btn small" id="genModeDbBtn">From Integration Hub</button>
+      </div>
+      <div id="genDocPane" class="formgroup">
+        <label for="genFileInput">Select guideline PDFs or schema JSON (supports multiple files)</label>
+        <input type="file" id="genFileInput" multiple accept=".pdf,.json,.yaml,.txt,.md" style="padding:14px;border:1px dashed #b9c9ff;background:#f8faff;border-radius:8px;">
+      </div>
+      <div id="genDbPane" class="formgroup" style="display:none;">
+        <label for="genHubSelect">Connected Integration Hub source</label>
+        <select id="genHubSelect">
+          <option value="Encompass_Loan">Encompass LOS (Loan, Borrower)</option>
+          <option value="BytePro_Loan">BytePro LOS (Loan, Condition)</option>
+          <option value="Snowflake_Warehouse">Snowflake Warehouse (Servicing)</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span class="tiny" id="genStatusText">Ready to extract draft items.</span>
+        <button type="button" class="btn primary" id="runGenAnalyzeBtn">Extract</button>
+      </div>
+      <div id="genPreviewBox" style="display:none;border-top:1px solid var(--line);padding-top:12px;">
+        <div id="genProposalsList"></div>
+        <div class="actions" style="justify-content:flex-end;margin-top:12px;">
+          <button type="button" class="btn" id="cancelGenModal">Cancel</button>
+          <button type="button" class="btn primary" id="applyGenBtn">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modalback" id="testModal" role="dialog" aria-modal="true" aria-labelledby="testModalTitle">
+    <div class="modal" style="width:min(740px,100%);">
+      <div class="modalhead"><h2 id="testModalTitle">Test Ontology with Agent</h2><button type="button" id="closeTestModal" aria-label="Close">×</button></div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input id="testPromptInput" value="What is Loan #101's DTI and borrower contact?" style="flex:1;border:1px solid #d5dbe6;border-radius:7px;padding:8px 10px;font-size:12px;">
+        <button type="button" class="btn primary" id="runTestAgentBtn">Run Preview</button>
+      </div>
+      <div id="testCompileStatus" style="margin-bottom:10px;"></div>
+      <div id="testAgentAnswer" style="background:#f5f8ff;border:1px solid #cfd8f8;border-radius:8px;padding:11px 13px;margin-bottom:10px;font-size:12px;line-height:1.55;color:#16213b;"></div>
+      <details style="margin-bottom:4px;">
+        <summary class="fm-acc-sum" style="cursor:pointer;padding:7px 10px;font-size:10px;font-weight:800;color:#52607a;text-transform:uppercase;background:#f5f7fb;border-radius:6px;list-style:none;display:flex;align-items:center;gap:6px;"><span class="acc-arrow">▸</span><span>MCP Context Bundle Sent to Agent (1-Hop + Derived + PII Masked)</span></summary>
+        <pre class="json" id="testMcpOutput" style="max-height:240px;overflow:auto;margin-top:6px;"></pre>
+      </details>
+      <div class="actions" style="justify-content:flex-end;margin-top:12px;"><button type="button" class="btn" id="closeTestBottomBtn">Close</button></div>
+    </div>
+  </div>
+
+  <div class="modalback" id="publishDiffModal" role="dialog" aria-modal="true" aria-labelledby="pdTitle">
+    <div class="modal">
+      <div class="modalhead"><h2 id="pdTitle">Review Changes Before Publish</h2><button type="button" id="closePublishDiff" aria-label="Close">×</button></div>
+      <p class="tiny">Exact diff of changes since last published version. Only Approved properties are ready for agents.</p>
+      <div id="pdSummary" style="margin:12px 0;"></div>
+      <div class="actions" style="justify-content:flex-end;margin-top:12px;"><button type="button" class="btn" id="cancelPublishDiff">Cancel</button><button type="button" class="btn primary" id="confirmPublishBtn">Confirm &amp; Publish</button></div>
+    </div>
+  </div>
+
+  <script>
+    const original = {
+      name:"Mortgage lending", description:"Business concepts and relationships for mortgage servicing.", context:"mortgage-lending", version:"1.0",
+      entityTypes:[
+        {id:"loan",name:"Loan",description:"A lending agreement with an outstanding or repaid obligation.",aliases:["mortgage account","credit facility"],sourceObject:"Loan",properties:[
+          {id:"loanId",status:"Approved",name:"Loan ID",field:"loan_id",type:"string",identifier:true,definition:"Unique identifier assigned to a loan record.",aliases:["loan number","account number"]},
+          {id:"status",status:"Approved",name:"Loan status",field:"status",type:"enum",identifier:false,definition:"The current servicing state of the loan as recorded by the source system.",aliases:["repayment status","account status"]},
+          {id:"currentBalance",status:"Approved",name:"Current balance",field:"current_balance",type:"decimal",identifier:false,definition:"Amount currently owed on the loan.",aliases:["amount owed","outstanding balance"],unit:"Currency (USD)"},
+          {id:"totalIncome",status:"Approved",name:"Total household income",field:"",sourceType:"derived_link",derivedLink:"hasBorrower",derivedAgg:"$sum",derivedTargetProp:"monthly_income",type:"decimal",unit:"Currency (USD)",identifier:false,definition:"Combined gross monthly income across all borrowers on the loan.",aliases:["Household Income","Total Borrower Income"]},
+          {id:"dti",status:"In Review",name:"Debt-to-Income (DTI)",field:"",sourceType:"derived_formula",derivedLink:"hasBorrower",derivedAgg:"$sum",derivedTargetProp:"monthly_debt_payments",derivedFormula:"sum(Borrower.monthly_debt_payments) / sum(Borrower.monthly_income)",type:"decimal",identifier:false,definition:"Computed ratio of total borrower monthly debt to gross monthly income.",aliases:["DTI","Back-End Ratio"],unit:"Percentage (%)"}
+        ]},
+        {id:"borrower",name:"Borrower",description:"A person or organization responsible for repaying a loan.",aliases:["obligor","co-borrower"],sourceObject:"Borrower",properties:[
+          {id:"borrowerId",status:"Approved",name:"Borrower ID",field:"borrower_id",type:"string",identifier:true,definition:"Unique identifier assigned to a borrower."},
+          {id:"fullName",status:"Approved",pii:true,name:"Full name",field:"full_name",type:"string",identifier:false,definition:"Borrower’s legal or registered name."}
+        ]}
+      ],
+      relationships:[{id:"hasBorrower",status:"Approved",agentVisible:true,name:"hasBorrower",inverseName:"isBorrowerOn",from:"loan",to:"borrower",cardinality:"many-to-many",description:"A loan can have one or more borrowers; a borrower can be responsible for one or more loans.",binding:{steps:[{leftObject:"Loan",leftField:"borrower_ids",rightObject:"Borrower",rightField:"borrower_id"}]}}]
+    };
+    const commercial={name:"Commercial lending",description:"Business loans, borrower organizations, and collateral pledged to secure facilities.",context:"commercial-lending",version:"1.0",entityTypes:[
+      {id:"loan",name:"Loan",description:"A commercial credit facility or lending agreement extended to a business.",aliases:["credit facility","commercial loan"],sourceObject:"Loan",properties:[{id:"loanId",status:"Approved",name:"Loan ID",field:"loan_id",type:"string",identifier:true,definition:"Unique identifier assigned to a loan facility.",aliases:["facility number"]},{id:"status",status:"Approved",name:"Loan status",field:"status",type:"enum",identifier:false,definition:"Current servicing state reported by the lender.",aliases:["facility status"]},{id:"currentBalance",status:"Approved",name:"Current balance",field:"current_balance",type:"decimal",identifier:false,definition:"Amount currently owed on the facility.",aliases:["outstanding balance"],unit:"Currency (USD)"}]},
+      {id:"business",name:"Business",description:"A legal business entity that borrows under one or more credit facilities.",aliases:["company","business borrower"],sourceObject:"Business",properties:[{id:"businessId",name:"Business ID",field:"business_id",type:"string",identifier:true,definition:"Unique identifier for a borrowing business.",aliases:["organization ID"]},{id:"legalName",name:"Legal name",field:"legal_name",type:"string",identifier:false,definition:"Registered legal name of the business.",aliases:["company name"]}]},
+      {id:"collateral",name:"Collateral",description:"An asset pledged to secure repayment of a commercial credit facility.",aliases:["pledged asset"],sourceObject:"Collateral",properties:[{id:"collateralId",name:"Collateral ID",field:"collateral_id",type:"string",identifier:true,definition:"Unique identifier for a pledged asset."},{id:"assetType",name:"Asset type",field:"asset_type",type:"string",identifier:false,definition:"Category of asset pledged as security.",aliases:["collateral type"]}]}
+    ],relationships:[{id:"borrowedBy",status:"Approved",agentVisible:true,name:"borrowedBy",inverseName:"hasLoan",from:"loan",to:"business",cardinality:"many-to-one",description:"Each commercial loan is borrowed by one business; a business can borrow through multiple loans.",binding:{table:"Loan",fromField:"business_id",toField:"business_id"}},{id:"securedBy",status:"Approved",agentVisible:true,name:"securedBy",inverseName:"secures",from:"loan",to:"collateral",cardinality:"many-to-many",description:"A loan can be secured by one or more collateral assets, and an asset may secure multiple facilities when permitted.",binding:{table:"LoanCollateral",fromField:"loan_id",toField:"collateral_id"}}]};
+    let catalogId="mortgage";
+    const clone=x=>JSON.parse(JSON.stringify(x));
+    let catalogModels={mortgage:clone(original),commercial};
+    try { const saved=JSON.parse(localStorage.getItem("jxOntologyDraftsB2")||"null");if(saved){catalogModels={...catalogModels,...saved}}else{const legacy=JSON.parse(localStorage.getItem("jxOntologyDraft")||"null");if(legacy)catalogModels.mortgage=legacy} } catch {}
+    Object.values(catalogModels).forEach(c=>{c.entityTypes?.forEach(e=>e.properties?.forEach(p=>{delete p.mappings}));c.relationships?.forEach(r=>{if(!r.inverseName)r.inverseName=r.id==="hasBorrower"?"isBorrowerOn":"relatedTo"})});
+    let model=catalogModels[catalogId];
+    let selectedEntity="loan",selectedProperty="status",selectedRelationship=null,activeTab="properties",autosaveTimer=null,dirty=false;
+    const sourceCatalog={Loan:[{name:"loan_id",type:"string",std:true},{name:"borrower_ids",type:"array<string>",std:true},{name:"status",type:"enum",std:true},{name:"current_balance",type:"decimal",std:true},{name:"origination_date",type:"date",std:true},{name:"maturity_date",type:"date",std:true},{name:"interest_rate",type:"decimal",std:true},{name:"product_type",type:"string",std:true},{name:"currency",type:"string",std:true},{name:"created_at",type:"datetime",std:true},{name:"updated_at",type:"datetime",std:true}],Borrower:[{name:"borrower_id",type:"string",std:true},{name:"full_name",type:"string",std:true},{name:"monthly_income",type:"decimal",std:true,pii:true},{name:"monthly_debt_payments",type:"decimal",std:true,pii:true},{name:"date_of_birth",type:"date",std:true,pii:true},{name:"email",type:"string",std:true,pii:true},{name:"created_at",type:"datetime",std:true}],Business:[{name:"business_id",type:"string"},{name:"legal_name",type:"string"},{name:"tax_identifier",type:"string"},{name:"industry",type:"string"},{name:"created_at",type:"datetime"}],Collateral:[{name:"collateral_id",type:"string"},{name:"asset_type",type:"string"},{name:"estimated_value",type:"decimal"},{name:"valuation_date",type:"date"},{name:"created_at",type:"datetime"}],HardshipPlan:[{name:"plan_id",type:"string",std:false},{name:"loan_id",type:"string",std:false},{name:"workout_status",type:"enum",std:false}],LoanBorrower:[{name:"loan_id",type:"string"},{name:"borrower_id",type:"string"}],LoanCollateral:[{name:"loan_id",type:"string"},{name:"collateral_id",type:"string"}]};
+    try{const savedSc=JSON.parse(localStorage.getItem("jxSourceCatalogB2")||"null");if(savedSc)Object.assign(sourceCatalog,savedSc);}catch{}
+    function keyField(e){return e?.properties?.find(p=>p.identifier)?.field||`${e?.id||"entity"}_id`}
+    function normalizeCatalog(c){c.auditLog??=[];c.draftHistory??=[];c.versionHistory??=(c.version?[{version:c.version,publishedAt:"",publishedBy:"Prototype baseline",note:"Bundled sample version"}]:[]);c.draftRevision??=0;c.publishedVersion??=c.version||"Unpublished";c.entityTypes?.forEach(e=>{if(!sourceCatalog[e.sourceObject])sourceCatalog[e.sourceObject]=(e.properties||[]).filter(p=>p.field).map(p=>({name:p.field,type:p.type||"string",std:false}));});c.relationships?.forEach(r=>{const from=c.entityTypes?.find(e=>e.id===r.from),to=c.entityTypes?.find(e=>e.id===r.to);r.binding??={};if(!r.binding.steps){if(r.binding.table===from?.sourceObject||r.binding.table===to?.sourceObject){r.binding.steps=[{leftObject:from?.sourceObject||from?.name,leftField:r.binding.fromField||keyField(from),rightObject:to?.sourceObject||to?.name,rightField:r.binding.toField||keyField(to)}]}else{r.binding.steps=[{leftObject:from?.sourceObject||from?.name,leftField:keyField(from),rightObject:r.binding.table||"JoinTable",rightField:r.binding.fromField||`${from?.id}_id`},{leftObject:r.binding.table||"JoinTable",leftField:r.binding.toField||`${to?.id}_id`,rightObject:to?.sourceObject||to?.name,rightField:keyField(to)}]}}else if(r.binding.steps.length===2&&r.binding.steps[1].leftObject===r.binding.steps[1].rightObject){r.binding.steps=[r.binding.steps[0]];}})}
+    Object.values(catalogModels).forEach(normalizeCatalog);
+    const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
+    const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+    const selectedEntityObj=()=>model.entityTypes.find(e=>e.id===selectedEntity)||model.entityTypes[0];
+    const selectedPropertyObj=()=>selectedProperty?selectedEntityObj()?.properties.find(p=>p.id===selectedProperty)||null:null;
+    const selectedRelationObj=()=>model.relationships.find(r=>r.id===selectedRelationship)||model.relationships[0];
+    function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2500)}
+    function renderSidebar(){const select=document.getElementById("catalogSelect");select.innerHTML=Object.entries(catalogModels).map(([id,c])=>`<option value="${esc(id)}">${esc(c.name)}</option>`).join("")+`<option value="__new__">＋ New catalog...</option>`;select.value=catalogId;document.getElementById("entityNav").innerHTML=model.entityTypes.map(e=>`<button class="nav ${selectedEntity===e.id&&!selectedRelationship?"active":""}" data-select-entity="${esc(e.id)}"><span class="ico">◇</span>${esc(e.name)}</button>`).join("");}
+    function inverseCardinality(c){return c==="one-to-many"?"many-to-one":c==="many-to-one"?"one-to-many":c}
+    function viewRelation(r,focusId){const forward=r.from===focusId;const from=model.entityTypes.find(e=>e.id===(forward?r.from:r.to)),to=model.entityTypes.find(e=>e.id===(forward?r.to:r.from));return {from,to,name:forward?r.name:(r.inverseName||`relatedTo`),cardinality:forward?r.cardinality:inverseCardinality(r.cardinality),canonical:r}}
+    function renderGraph(){const graph=document.getElementById("graph"),focus=selectedEntityObj();if(!focus){graph.innerHTML='<div class="graph-empty">Add a Knowledge Hub object to this catalog to start the graph.</div>';return}const links=model.relationships.filter(r=>r.from===focus.id||r.to===focus.id).map(r=>viewRelation(r,focus.id));const neighbors=links.map(x=>x.to).filter((e,i,a)=>e&&a.findIndex(y=>y.id===e.id)===i);if(!neighbors.length){graph.innerHTML=`<div class="graph-stage"><button class="graph-node selected" style="left:18%;top:50%" data-graph-entity="${esc(focus.id)}"><span class="node-title"><span class="node-icon">${esc(focus.name[0])}</span>${esc(focus.name)}</span></button><div class="graph-empty">No relationships for ${esc(focus.name)} yet. Add one from the left panel.</div><div class="graph-caption">Showing the selected object. Add a relationship to connect it to another object.</div></div>`}else{const yFor=i=>neighbors.length===1?50:25+(i*50/(neighbors.length-1));const paths=links.map(x=>{const i=neighbors.findIndex(n=>n.id===x.to.id),y=yFor(i)*3;return `<path d="M 245 150 C 410 150, 520 ${y}, 700 ${y}"/>`}).join("");const nodes=neighbors.map((e,i)=>`<button class="graph-node ${selectedRelationship&&links.find(x=>x.canonical.id===selectedRelationship)?.to.id===e.id?"selected":""}" style="left:78%;top:${yFor(i)}%" data-graph-entity="${esc(e.id)}"><span class="node-title"><span class="node-icon">${esc(e.name[0])}</span>${esc(e.name)}</span></button>`).join("");const edgeButtons=links.map((x,i)=>`<button class="edge-label ${selectedRelationship===x.canonical.id?"selected":""}" style="left:52%;top:${yFor(neighbors.findIndex(n=>n.id===x.to.id))}%" data-graph-relation="${esc(x.canonical.id)}" title="Canonical relation: ${esc(x.canonical.name)}">${esc(x.name)} · ${esc(x.cardinality)}</button>`).join("");graph.innerHTML=`<div class="graph-stage"><svg viewBox="0 0 900 300" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7d92d7"/></marker></defs>${paths}</svg><button class="graph-node selected" style="left:18%;top:50%" data-graph-entity="${esc(focus.id)}"><span class="node-title"><span class="node-icon">${esc(focus.name[0])}</span>${esc(focus.name)}</span></button>${nodes}${edgeButtons}<div class="graph-caption">Showing connections from ${esc(focus.name)}’s perspective. Stored relationship direction remains in relationship details.</div></div>`}graph.querySelectorAll("[data-graph-entity]").forEach(b=>b.addEventListener("click",()=>{selectedEntity=b.dataset.graphEntity;selectedProperty=null;selectedRelationship=null;render()}));graph.querySelectorAll("[data-graph-relation]").forEach(b=>b.addEventListener("click",()=>{selectedRelationship=b.dataset.graphRelation;activeTab="relationships";render()}))}
+    function propertyTable(){const e=selectedEntityObj();return `<div class="tabletop"><div><strong>${esc(e.name)} properties</strong><div class="tiny">Ontology property → existing KH field</div></div><button class="btn small" id="addProperty">＋ Add property</button></div><div class="scroll"><table><thead><tr><th>Ontology property</th><th>KH field binding</th><th>Type</th><th>Status</th><th>Key</th></tr></thead><tbody>${e.properties.map(p=>`<tr data-property="${esc(p.id)}" class="${p.id===selectedProperty?"selected":""}"><td><div class="propertyname">${esc(p.name)} ${p.pii?`<span class="pill orange" style="margin-left:4px;">PII</span>`:""}</div><div class="propertysub">${esc(p.definition||"No definition yet")}</div></td><td>${(p.sourceType||"kh_field")==="kh_field"?`<span class="mono">${esc(e.sourceObject)}.${esc(p.field||"—")}</span>`:p.sourceType==="derived_link"?`<span class="pill blue">Derived · ${esc(({$sum:"Sum",$avg:"Avg",$count:"Count",$min:"Min",$max:"Max",$distinct:"Distinct"}[p.derivedAgg]||"Sum"))}(${esc(p.derivedLink||"")}.${esc(p.derivedTargetProp||"")})</span>`:`<span class="pill orange">Derived · Formula</span>`}</td><td><span class="pill">${esc(p.type)}</span></td><td><span class="pill ${p.status==="Approved"?"green":p.status==="In Review"?"orange":""}">${esc(p.status||"Draft")}</span></td><td>${p.identifier?"🔑":"—"}</td></tr>`).join("")}</tbody></table></div>`}
+    function relationTable(){const list=model.relationships.filter(r=>r.from===selectedEntity||r.to===selectedEntity);return `<div class="tabletop"><div><strong>Relationships</strong><div class="tiny">Business verb + direction + data binding</div></div><button class="btn small" id="addRelationship">＋ Add relationship</button></div>${list.length?list.map(r=>{const vr=viewRelation(r,selectedEntity);return `<div class="mapping-row" data-relation="${esc(r.id)}" style="display:grid;grid-template-columns:1fr 120px 1fr;gap:10px;align-items:center;border:1px solid var(--line);padding:12px;border-radius:8px;margin:8px 0;cursor:pointer"><b>${esc(vr.from?.name||r.from)}</b><span style="text-align:center;color:var(--blue);font-weight:750">${esc(vr.name)}<small style="display:block;color:var(--muted);font-weight:500">${esc(vr.cardinality)}</small></span><b style="text-align:right">${esc(vr.to?.name||r.to)}</b><span style="grid-column:1/-1;color:var(--muted);font-size:10px">${esc(r.description)}</span></div>`}).join(""):`<div class="empty">No relationship yet for this object. Add a verb that connects two entity types.</div>`}`}
+    function sourceTable(){const e=selectedEntityObj(),fields=sourceCatalog[e.sourceObject]||[];return `<div class="tabletop"><div><strong>Entity: ${esc(e.sourceObject)}</strong><div class="tiny">Standard fields are locked; custom fields can be added via Entity Manager</div></div><button class="btn small primary" id="openEntityManager">Edit with Entity Manager</button></div><div class="scroll"><table><thead><tr><th>Entity field</th><th>Type</th><th>Governance</th><th>Ontology use</th></tr></thead><tbody>${fields.map(f=>{const p=e.properties.find(x=>x.field===f.name);return `<tr><td><span class="mono">${esc(f.name)}</span></td><td><span class="pill">${esc(f.type)}</span></td><td><span class="pill ${f.std!==false?"":"green"}">${f.std!==false?"Standard · Locked":"Custom"}</span></td><td>${p?esc(p.name):`<span class="tiny">Not mapped</span>`}</td></tr>`}).join("")}</tbody></table></div><div class="below">Physical entity fields are governed in Entity Manager. Standard fields cannot be deleted.</div>`}
+    function renderTab(){document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===activeTab));const body=document.getElementById("tabbody");body.innerHTML=!selectedEntityObj()?`<div class="empty">Add a Knowledge Hub object to this catalog to define its ontology properties.</div>`:activeTab==="properties"?propertyTable():activeTab==="relationships"?relationTable():sourceTable();body.querySelectorAll("[data-property]").forEach(row=>row.addEventListener("click",()=>{selectedProperty=row.dataset.property;selectedRelationship=null;render()}));body.querySelectorAll("[data-relation]").forEach(row=>row.addEventListener("click",()=>{selectedRelationship=row.dataset.relation;render()}));document.getElementById("addProperty")?.addEventListener("click",addProperty);document.getElementById("addRelationship")?.addEventListener("click",openRelationshipDialog);document.getElementById("openEntityManager")?.addEventListener("click",openEntityManagerDialog)}
+    function form(label,key,value,type="text",extra=""){const tag=type==="textarea"?"textarea":type==="select"?"select":"input";const attr=tag==="input"?`type="${type}" value="${esc(value)}"`:"";return `<div class="formgroup"><label for="f-${key}">${esc(label)}</label><${tag} id="f-${key}" data-bind="${key}" ${attr}>${tag==="textarea"?esc(value):tag==="select"?extra:""}</${tag}></div>`}
+    function inspectorProperty(){
+  const e=selectedEntityObj(),p=selectedPropertyObj();
+  if(!p)return `<div class="inspecttop"><strong>Property details</strong></div><div class="empty">Select or add an ontology property.</div>`;
+  const sourceFields=(sourceCatalog[e.sourceObject]||[]).map(f=>f.name);
+  const st=p.sourceType||"kh_field";
+  const entityLinks=model.relationships.filter(r=>r.from===e.id||r.to===e.id);
+  if(st==="derived_link"){
+    if(!p.derivedLink && entityLinks[0]) p.derivedLink=entityLinks[0].name;
+    if(!p.derivedAgg) p.derivedAgg="$sum";
+  }
+  const linkedObj=entityLinks.find(r=>r.name===p.derivedLink)||entityLinks[0];
+  const targetId=linkedObj?(linkedObj.from===e.id?linkedObj.to:linkedObj.from):null;
+  const targetEntity=model.entityTypes.find(x=>x.id===targetId);
+  const allTargetFields=targetEntity?(sourceCatalog[targetEntity.sourceObject]||[]):[];
+  const isMathAgg=p.derivedAgg==="$sum"||p.derivedAgg==="$avg";
+  const isNumField=tp=>["decimal","integer","Number / Decimal","Currency","Percent","Integer"].includes(tp);
+  const validTargetFields=isMathAgg?allTargetFields.filter(f=>isNumField(f.type)):allTargetFields;
+  if(st==="derived_link" && (!p.derivedTargetProp || !validTargetFields.some(f=>f.name===p.derivedTargetProp))){
+    p.derivedTargetProp=validTargetFields[0]?.name||"";
+  }
+  const matchedLinkField=allTargetFields.find(f=>f.name===p.derivedTargetProp);
+  return `<div class="inspecttop"><strong>Property details</strong><button type="button" class="btn small" id="deleteProperty" style="color:#b42318;border-color:#f5c2c0;">Delete</button></div>
+    <div class="inspect-title"><span class="node-icon">P</span><div><h2>${esc(p.name)}</h2><p>Ontology property · ${esc(e.name)}</p></div></div>
+    <div class="sectionlabel">Business definition</div>
+    ${form("Display name","name",p.name)}
+    ${form("Definition","definition",p.definition||"","textarea")}
+    <div class="formgroup"><label>Governance status</label><select id="f-status" data-bind="status">${["Draft","In Review","Approved"].map(s=>`<option ${((p.status||"Draft")===s)?"selected":""}>${s}</option>`).join("")}</select></div><div class="formgroup"><label>Aliases / common terms</label><div class="chip-wrap">${(p.aliases||[]).map((a,i)=>`<span class="chip">${esc(a)}<button type="button" data-remove-alias="${i}" title="Remove">×</button></span>`).join("")}</div><div style="display:flex;gap:6px;"><input id="newAliasInput" placeholder="Add alias & press Enter"><button type="button" class="btn small" id="addAliasBtn" style="white-space:nowrap;flex-shrink:0;">+ Add</button></div></div>
+    <div class="sectionlabel">Source</div>
+    <div class="formgroup"><label for="f-sourceType">Source type</label>
+      <select id="f-sourceType" data-bind="sourceType">
+        <option value="kh_field" ${st==="kh_field"?"selected":""}>Entity field</option>
+        <option value="derived_link" ${st==="derived_link"?"selected":""}>Derived: Linked aggregation</option>
+        <option value="derived_formula" ${st==="derived_formula"?"selected":""}>Derived: Formula</option>
+      </select>
+    </div>
+    ${st==="kh_field" ? `
+      <div class="formgroup"><label for="f-field">${esc(e.name)} field</label><select id="f-field" data-bind="field"><option value="" ${p.field?"":"selected"} disabled>Select ${esc(e.name)} field...</option>${sourceFields.map(f=>`<option value="${esc(f)}" ${p.field===f?"selected":""}>${esc(f)}</option>`).join("")}</select></div>
+    ` : st==="derived_link" ? `
+      <div class="join-grid" style="margin-bottom:10px;">
+        <div class="formgroup" style="margin:0;">
+          <label for="f-derivedLink">Relationship</label>
+          <select id="f-derivedLink" data-bind="derivedLink">${entityLinks.map(r=>`<option value="${esc(r.name)}" ${p.derivedLink===r.name?"selected":""}>${esc(r.name)}</option>`).join("")||`<option value="">No relationships</option>`}</select>
+        </div>
+        <div class="formgroup" style="margin:0;">
+          <label>Cardinality</label>
+          <input type="text" value="${esc(linkedObj?.cardinality||"—")}" disabled style="background:#f3f5f9;color:#637089;">
+        </div>
+      </div>
+      <div class="join-grid" style="margin-bottom:10px;">
+        <div class="formgroup" style="margin:0;">
+          <label for="f-derivedAgg">Aggregation</label>
+          <select id="f-derivedAgg" data-bind="derivedAgg">${[["$sum","Sum"],["$avg","Average"],["$count","Count"],["$min","Min"],["$max","Max"],["$distinct","Distinct count"]].map(([val,lbl])=>`<option value="${val}" ${p.derivedAgg===val?"selected":""}>${lbl}</option>`).join("")}</select>
+        </div>
+        <div class="formgroup" style="margin:0;">
+          <label for="f-derivedTargetProp">${esc(targetEntity?.name||"Target")} field</label>
+          <select id="f-derivedTargetProp" data-bind="derivedTargetProp">${validTargetFields.map(f=>`<option value="${esc(f.name)}" ${p.derivedTargetProp===f.name?"selected":""}>${esc(f.name)}</option>`).join("")}</select>
+        </div>
+      </div>
+    ` : `
+      <div class="formgroup">
+        ${p.derivedFormula ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <label style="margin:0;">Formula</label>
+            <button type="button" class="btn small" id="openFormulaModalBtn">fx Edit</button>
+          </div>
+          <div class="binding" style="font-family:ui-monospace,monospace;word-break:break-word;cursor:pointer;" id="formulaLivePreview" title="Click to edit formula">${esc(p.derivedFormula)}</div>
+        ` : `
+          <label>Formula</label>
+          <button type="button" id="openFormulaModalBtn" class="btn primary" style="width:100%;justify-content:center;padding:9px 12px;font-size:11px;">fx Open formula editor</button>
+        `}
+      </div>
+
+    `}
+    ${(()=>{const matched=(sourceCatalog[e.sourceObject]||[]).find(x=>x.name===p.field);const dlType=(p.derivedAgg==="$count"||p.derivedAgg==="$distinct")?"integer":(p.derivedAgg==="$sum"||p.derivedAgg==="$avg")?"decimal":(matchedLinkField?.type||p.type);const effType=st==="kh_field"?(matched?matched.type:p.type):st==="derived_link"?dlType:p.type;const lockType=st==="kh_field"||st==="derived_link";const isNum=effType==="decimal"||effType==="integer"||effType==="Number / Decimal"||effType==="Currency"||effType==="Percent";return `
+    <div class="join-grid" style="margin:10px 0;${isNum?"":"grid-template-columns:1fr;"}">
+      <div class="formgroup" style="margin:0;">
+        <label for="f-type">Property type</label>
+        <select id="f-type" data-bind="type" ${lockType?"disabled":""}>${["string","enum","integer","decimal","date","datetime","boolean"].map(tp=>`<option ${effType===tp?"selected":""}>${tp}</option>`).join("")}</select>
+      </div>
+      ${isNum?`<div class="formgroup" style="margin:0;">
+        <label for="f-unit">Unit / format</label>
+        <select id="f-unit" data-bind="unit">${(effType==="integer"?["None","Integer (Count)","Days / Months"]:["None","Currency (USD)","Percentage (%)","Decimal / Ratio"]).map(u=>`<option value="${u}" ${(p.unit||"None")===u?"selected":""}>${u}</option>`).join("")}</select>
+      </div>`:""}
+    </div>`;})()}
+    ${st==="kh_field"?`<div class="formgroup"><label><input type="checkbox" data-bind="identifier" ${p.identifier?"checked":""}> This is the unique identifier</label></div>`:""}<div class="formgroup"><label><input type="checkbox" data-bind="pii" ${p.pii?"checked":""}> PII (Mask value for AI agents)</label></div>
+    <div class="inspector-foot"><div class="savehint">Edits change ontology metadata in this prototype. KH source rows remain untouched.</div></div>`
+}
+    function inspectorEntity(){const e=selectedEntityObj();if(!e)return `<div class="inspecttop"><strong>Object details</strong></div><div class="empty">Select or add a Knowledge Hub object to this catalog.</div>`;return `<div class="inspecttop"><strong>Entity type details</strong><button id="deleteEntity" title="Delete entity type">⋯</button></div><div class="inspect-title"><span class="node-icon">${esc(e.name[0])}</span><div><h2>${esc(e.name)}</h2><p>Ontology entity type · KH object ${esc(e.sourceObject)}</p></div></div><div class="sectionlabel">Business meaning</div>${form("Entity name","entityName",e.name)}${form("Definition","entityDescription",e.description,"textarea")}${form("Aliases / business terms","entityAliases",(e.aliases||[]).join(", "))}<div class="sectionlabel">Source object binding</div><div class="binding">Knowledge Hub Object Manager<br><b>${esc(e.sourceObject)}</b><br>Fields in this object remain owned by Object Manager.</div><div class="inspector-foot"><div class="savehint">This entity type gives the KH object a governed business meaning in this catalog.</div></div>`}
+    function joinStepsMarkup(r){
+      const steps=r.binding.steps||[];
+      return `${steps.map((step,i)=>`<div class="join-step"><div class="join-step-head"><span>Join step ${i+1}</span><button class="btn small" type="button" data-remove-join="${i}" ${steps.length===1?'disabled':''}>Remove</button></div><div class="join-grid"><div><label for="join-left-object-${i}">From object/table</label><input id="join-left-object-${i}" list="joinTables" data-join-index="${i}" data-join-key="leftObject" value="${esc(step.leftObject)}"></div><div><label for="join-left-field-${i}">From field</label><input id="join-left-field-${i}" data-join-index="${i}" data-join-key="leftField" value="${esc(step.leftField)}"></div><div><label for="join-right-object-${i}">To object/table</label><input id="join-right-object-${i}" list="joinTables" data-join-index="${i}" data-join-key="rightObject" value="${esc(step.rightObject)}"></div><div><label for="join-right-field-${i}">To field</label><input id="join-right-field-${i}" data-join-index="${i}" data-join-key="rightField" value="${esc(step.rightField)}"></div></div></div>`).join('')}<datalist id="joinTables">${Object.keys(sourceCatalog).map(t=>`<option value="${esc(t)}"></option>`).join('')}</datalist><button class="btn small" type="button" id="addJoinStep">＋ Add join step</button>`
+    }
+    function inspectorRelation(){
+      const r=selectedRelationObj();
+      if(!r)return `<div class="inspecttop"><strong>Relationship details</strong></div><div class="empty">Add a relationship between two entity types.</div>`;
+      const from=model.entityTypes.find(e=>e.id===r.from),to=model.entityTypes.find(e=>e.id===r.to);
+      const path=(r.binding.steps||[]).map(s=>`${esc(s.leftObject)}.${esc(s.leftField)} = ${esc(s.rightObject)}.${esc(s.rightField)}`).join('<br>AND ');
+      return `<div class="inspecttop"><strong>Relationship details</strong><button type="button" class="btn small" id="deleteRelation" style="color:#b42318;border-color:#f5c2c0;">Delete</button></div><div class="inspect-title"><span class="node-icon">↗</span><div><h2>${esc(r.name)}</h2><p>Relationship · ${esc(from?.name||r.from)} → ${esc(to?.name||r.to)}</p></div></div><div class="sectionlabel">Business meaning</div>${form(`Canonical verb (${from?.name} → ${to?.name})`,"relName",r.name)}${form(`Inverse verb (${to?.name} → ${from?.name})`,"relInverse",r.inverseName||"relatedTo")}${form("Description","relDescription",r.description,"textarea")}<div class="sectionlabel">Link &amp; Data Binding</div>
+      <div class="join-step">
+        <div class="join-grid" style="margin-bottom:8px;">
+          <div>
+            <label>From entity</label>
+            <select data-rel="from">${model.entityTypes.map(e=>`<option value="${e.id}" ${e.id===r.from?"selected":""}>${esc(e.name)}</option>`).join("")}</select>
+          </div>
+          <div>
+            <label>To entity</label>
+            <select data-rel="to">${model.entityTypes.map(e=>`<option value="${e.id}" ${e.id===r.to?"selected":""}>${esc(e.name)}</option>`).join("")}</select>
+          </div>
+        </div>
+        <div class="formgroup" style="margin:0 0 10px;">
+          <label>Cardinality</label>
+          <select data-rel="cardinality">${["one-to-one","one-to-many","many-to-one","many-to-many"].map(c=>`<option ${c===r.cardinality?"selected":""}>${c}</option>`).join("")}</select>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:8px;">
+          <div style="display:grid;grid-template-columns:1fr 14px 1fr 22px;gap:5px;margin-bottom:4px;">
+            <span class="tiny" style="font-weight:700;">${esc(from?.name||"From")} field</span>
+            <span></span>
+            <span class="tiny" style="font-weight:700;">${esc(to?.name||"To")} field</span>
+            <span></span>
+          </div>
+          ${(r.binding.steps||[]).map((step,idx)=>`
+            ${idx>0?'<div class="tiny" style="font-weight:700;color:#78849b;margin:3px 0;">AND</div>':''}
+            <div style="display:grid;grid-template-columns:1fr 14px 1fr 22px;gap:5px;align-items:center;">
+              <select data-join-index="${idx}" data-join-key="leftField" style="width:100%;min-width:0;border:1px solid #d6dce7;border-radius:6px;padding:6px;background:#fff;font-size:11px;">
+                ${(sourceCatalog[from?.sourceObject]||[]).map(f=>`<option value="${esc(f.name)}" ${(step.leftField===f.name)?"selected":""}>${esc(f.name)}</option>`).join("")}
+              </select>
+              <span class="tiny" style="text-align:center;">=</span>
+              <select data-join-index="${idx}" data-join-key="rightField" style="width:100%;min-width:0;border:1px solid #d6dce7;border-radius:6px;padding:6px;background:#fff;font-size:11px;">
+                ${(sourceCatalog[to?.sourceObject]||[]).map(f=>`<option value="${esc(f.name)}" ${(step.rightField===f.name)?"selected":""}>${esc(f.name)}</option>`).join("")}
+              </select>
+              ${(r.binding.steps||[]).length>1?`<button type="button" data-remove-join="${idx}" title="Remove binding" style="border:0;background:none;color:#858fa2;font-size:15px;padding:0;line-height:1;">×</button>`:`<span></span>`}
+            </div>
+          `).join("")}
+          <button type="button" class="btn small ghost" id="addJoinStep" style="margin-top:6px;color:var(--blue);padding-left:0;">+ Add binding</button>
+        </div>
+      </div>`
+    }
+    function dateLabel(value){return value?new Date(value).toLocaleString():"Bundled sample"}
+    function updateVersionDisplay(){const v=model.publishedVersion||"Unpublished";document.getElementById("versionLabel").textContent=`${v==="Unpublished"?"Unpublished catalog":`Published v${v}`} · Draft r${model.draftRevision||0}`}
+    function setDraftState(text,state=""){const el=document.getElementById("draftState");el.textContent=text;el.className=`save-state ${state}`}
+    function saveModels(){clearTimeout(autosaveTimer);catalogModels[catalogId]=model;try{localStorage.setItem("jxOntologyDraftsB2",JSON.stringify(catalogModels));localStorage.setItem("jxSourceCatalogB2",JSON.stringify(sourceCatalog));dirty=false;setDraftState(`Auto-saved locally · ${new Date().toLocaleTimeString()}`,"saved");return true}catch{setDraftState("Could not save in this browser","unsaved");return false}}
+    function markDirty(){dirty=true;setDraftState("Unsaved changes · auto-saving…","unsaved");clearTimeout(autosaveTimer);autosaveTimer=setTimeout(saveModels,650)}
+    function recordAudit(action){model.auditLog??=[];model.auditLog.unshift({at:new Date().toISOString(),actor:"Meher (demo)",action});model.auditLog=model.auditLog.slice(0,100);markDirty()}
+    function controlDescription(el){const label=el.closest(".formgroup")?.querySelector("label")?.textContent?.trim()||el.dataset.bind||el.dataset.rel||el.dataset.joinKey||"field";if(el.hasAttribute("data-join-index"))return `Changed ${label} in join step ${Number(el.dataset.joinIndex)+1} for ${selectedRelationObj()?.name||"relationship"}`;if(selectedRelationship)return `Changed ${label} for relationship ${selectedRelationObj()?.name||""}`;if(selectedPropertyObj())return `Changed ${label} for property ${selectedPropertyObj().name}`;if(selectedEntityObj())return `Changed ${label} for object ${selectedEntityObj().name}`;return `Changed ${label} in catalog ${model.name}`}
+    function bindingPreview(){const r=selectedRelationObj(),el=document.getElementById("joinPathPreview");if(!r||!el)return;const f=model.entityTypes.find(e=>e.id===r.from),t=model.entityTypes.find(e=>e.id===r.to),s=r.binding.steps?.[0];el.textContent=`${f?.sourceObject||r.from}.${s?.leftField||"id"} -> ${t?.sourceObject||r.to}.${s?.rightField||"id"}`}
+    function bindInspector(){
+      const panel=document.getElementById("inspector");panel.innerHTML=selectedRelationship?inspectorRelation():selectedPropertyObj()?inspectorProperty():inspectorEntity();
+      panel.querySelectorAll("[data-bind]").forEach(el=>{const update=()=>{const k=el.dataset.bind;if(selectedRelationship){const r=selectedRelationObj(),map={relName:"name",relInverse:"inverseName",relDescription:"description"},target=map[k];if(target)r[target]=el.value;renderGraph();renderTab();return}const p=selectedPropertyObj();if(p){if(k==="aliases")p.aliases=el.value.split(",").map(x=>x.trim()).filter(Boolean);else if(k==="identifier"||k==="pii")p[k]=el.checked;else{p[k]=el.value;if(k==="sourceType"&&el.value==="derived_formula"&&p.type==="enum")p.type="decimal";}renderGraph();renderTab();if(k==="type"||k==="field"||k==="status"||k==="pii"||k==="sourceType"||k==="derivedLink"||k==="derivedAgg"||k==="derivedTargetProp")render();return}const e=selectedEntityObj(),map={entityName:"name",entityDescription:"description",entityAliases:"aliases"},target=map[k];if(target&&e){if(k==="entityAliases")e.aliases=el.value.split(",").map(x=>x.trim()).filter(Boolean);else e[target]=el.value;renderGraph()}};el.addEventListener("input",update);el.addEventListener("change",update)});
+      panel.querySelectorAll("[data-rel]").forEach(el=>el.addEventListener("change",()=>{const r=selectedRelationObj();r[el.dataset.rel]=el.type==="checkbox"?el.checked:el.value;renderGraph();renderTab();bindInspector()}));
+      panel.querySelectorAll("[data-join-index]").forEach(el=>{const fn=()=>{const r=selectedRelationObj(),step=r.binding.steps[Number(el.dataset.joinIndex)];if(!step)return;step[el.dataset.joinKey]=el.value;bindingPreview()};el.addEventListener("input",fn);el.addEventListener("change",fn);});
+      panel.querySelector("#addJoinStep")?.addEventListener("click",()=>{const r=selectedRelationObj(),from=model.entityTypes.find(e=>e.id===r.from),to=model.entityTypes.find(e=>e.id===r.to);r.binding.steps.push({leftObject:from?.sourceObject||r.from,leftField:sourceCatalog[from?.sourceObject]?.[0]?.name||"id",rightObject:to?.sourceObject||r.to,rightField:sourceCatalog[to?.sourceObject]?.[0]?.name||"id"});recordAudit(`Added binding ${r.binding.steps.length} to ${r.name}`);render()});
+      panel.querySelectorAll("[data-remove-join]").forEach(btn=>btn.addEventListener("click",()=>{const r=selectedRelationObj(),index=Number(btn.dataset.removeJoin);if(r.binding.steps.length<=1)return;r.binding.steps.splice(index,1);recordAudit(`Removed join step ${index+1} from relationship ${r.name}`);render()}));
+      panel.querySelector("#deleteProperty")?.addEventListener("click",()=>{const p=selectedPropertyObj();if(!p||!confirm(`Delete property "${p.name}"?`))return;selectedEntityObj().properties=selectedEntityObj().properties.filter(x=>x!==p);selectedProperty=selectedEntityObj().properties[0]?.id||null;recordAudit(`Deleted property ${p.name} from ${selectedEntityObj().name}`);render()});
+      panel.querySelector("#deleteRelation")?.addEventListener("click",()=>{const r=selectedRelationObj();if(!r||!confirm(`Delete relationship "${r.name}"?`))return;model.relationships=model.relationships.filter(x=>x.id!==selectedRelationship);selectedRelationship=null;recordAudit(`Deleted relationship ${r.name}`);render()});
+      panel.querySelector("#deleteEntity")?.addEventListener("click",()=>toast("Entity deletion is disabled in this sample to keep the walkthrough intact."))
+    }
+    function render(){renderSidebar();renderGraph();renderTab();document.getElementById("catalogHeading").textContent=model.name;document.getElementById("catalogDescription").textContent=model.description;document.getElementById("entityCount").textContent=`${model.entityTypes.length} objects`;document.getElementById("relationshipCount").textContent=`${model.relationships.length} relationship${model.relationships.length===1?"":"s"}`;document.getElementById("relationshipTabCount").textContent=model.relationships.filter(r=>r.from===selectedEntity||r.to===selectedEntity).length;document.getElementById("propertyCount").textContent=selectedEntityObj()?.properties.length||0;updateVersionDisplay();if(!dirty)setDraftState("No unsaved changes · autosave enabled");bindInspector()}
+    function addProperty(){const e=selectedEntityObj(),id=`property${Date.now().toString().slice(-4)}`;e.properties.push({id,name:"New property",field:"",type:"string",identifier:false,definition:"Describe what this property means.",aliases:[]});recordAudit(`Added property New property to ${e.name}`);selectedProperty=id;selectedRelationship=null;activeTab="properties";render();document.getElementById("f-name")?.focus()}
+    function openCatalogDialog(){document.getElementById("catalogForm").reset();document.getElementById("catalogModal").classList.add("show");document.getElementById("newCatalogName").focus()}
+    function createCatalog(event){event.preventDefault();if(dirty)saveModels();const name=document.getElementById("newCatalogName").value.trim();if(!name)return;let id=slug(name)||"catalog",n=2;while(catalogModels[id])id=`${slug(name)}-${n++}`;catalogModels[id]={name,description:document.getElementById("newCatalogDescription").value.trim()||`Ontology catalog for ${name}.`,context:id,version:"Unpublished",publishedVersion:"Unpublished",draftRevision:0,auditLog:[],draftHistory:[],versionHistory:[],entityTypes:[],relationships:[]};normalizeCatalog(catalogModels[id]);catalogId=id;model=catalogModels[id];selectedEntity=null;selectedProperty=null;selectedRelationship=null;activeTab="properties";document.getElementById("catalogModal").classList.remove("show");recordAudit(`Created catalog ${name}`);render();toast(`Catalog “${name}” created. Add entitys to begin.`)}
+    function openObjectDialog(){const select=document.getElementById("newObjectSource"),used=new Set(model.entityTypes.map(e=>e.sourceObject));select.innerHTML=["Loan","Borrower","Business","Collateral"].filter(name=>!used.has(name)).map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join("");if(!select.options.length){toast("All sample Knowledge Hub objects are already in this catalog.");return}document.getElementById("objectModal").classList.add("show")}
+    function createObject(event){event.preventDefault();const source=document.getElementById("newObjectSource").value;if(!source)return;const title=s=>s.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());const entity={id:slug(source),name:source,description:`Define what ${source} means in this catalog.`,aliases:[],sourceObject:source,properties:(sourceCatalog[source]||[]).map(f=>({id:slug(f.name).replace(/-/g,""),name:title(f.name),field:f.name,sourceType:"kh_field",type:f.type,status:"Draft",pii:Boolean(f.pii),identifier:f.name==="id"||f.name.endsWith("_id"),definition:"Add a business definition for this property.",aliases:[]}))};model.entityTypes.push(entity);recordAudit(`Added KH object ${source} to catalog ${model.name}`);selectedEntity=entity.id;selectedProperty=null;selectedRelationship=null;activeTab="properties";document.getElementById("objectModal").classList.remove("show");render();toast(`${source} added as an ontology entity type.`)}
+    function openRelationshipDialog(){if(model.entityTypes.length<2){toast("Add a second entity type before creating a relationship.");return}const from=document.getElementById("newRelFrom"),to=document.getElementById("newRelTo");from.innerHTML=model.entityTypes.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("");to.innerHTML=model.entityTypes.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("");from.value=selectedEntityObj().id;to.value=model.entityTypes.find(e=>e.id!==from.value)?.id||model.entityTypes[0].id;const fromEntity=model.entityTypes.find(e=>e.id===from.value),toEntity=model.entityTypes.find(e=>e.id===to.value);document.getElementById("newRelName").value=fromEntity?.id==="loan"&&toEntity?.id==="business"?"borrowedBy":fromEntity?.id==="loan"&&toEntity?.id==="collateral"?"securedBy":"relatedTo";document.getElementById("newRelInverse").value=fromEntity?.id==="loan"&&toEntity?.id==="business"?"hasLoan":fromEntity?.id==="loan"&&toEntity?.id==="collateral"?"secures":"relatedTo";document.getElementById("newRelCardinality").value=fromEntity?.id==="loan"&&toEntity?.id==="business"?"many-to-one":"many-to-many";document.getElementById("newRelDescription").value=`${fromEntity?.name||"This object"} is related to ${toEntity?.name||"the selected object"}.`;document.getElementById("newRelFromField").value=keyField(fromEntity);document.getElementById("newRelToField").value=keyField(toEntity);document.getElementById("relationModal").classList.add("show");document.getElementById("newRelName").focus()}
+    function createRelationship(event){event.preventDefault();const name=document.getElementById("newRelName").value.trim(),from=document.getElementById("newRelFrom").value,to=document.getElementById("newRelTo").value;if(!name||!from||!to||from===to){toast("Choose two different entities and a relationship verb.");return}const fromEntity=model.entityTypes.find(e=>e.id===from),toEntity=model.entityTypes.find(e=>e.id===to),id=`${name.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-${Date.now()}`;model.relationships.push({id,name,from,to,inverseName:document.getElementById("newRelInverse").value.trim(),cardinality:document.getElementById("newRelCardinality").value,description:document.getElementById("newRelDescription").value.trim(),binding:{steps:[{leftObject:fromEntity?.sourceObject||from,leftField:document.getElementById("newRelFromField").value.trim(),rightObject:toEntity?.sourceObject||to,rightField:document.getElementById("newRelToField").value.trim()}]}});normalizeCatalog(model);recordAudit(`Added relationship ${name}`);selectedRelationship=id;selectedProperty=null;activeTab="relationships";document.getElementById("relationModal").classList.remove("show");render();toast(`Relationship “${name}” added to the draft.`)}
+    document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{activeTab=b.dataset.tab;renderTab()}));document.getElementById("entityNav").addEventListener("click",e=>{const b=e.target.closest("[data-select-entity]");if(!b)return;selectedEntity=b.dataset.selectEntity;selectedProperty=null;selectedRelationship=null;render()});document.getElementById("catalogSelect").addEventListener("change",e=>{if(e.target.value==="__new__"){e.target.value=catalogId;openCatalogDialog();return;}if(dirty)saveModels();catalogModels[catalogId]=model;catalogId=e.target.value;model=catalogModels[catalogId];selectedEntity=model.entityTypes[0]?.id||null;selectedProperty=model.entityTypes[0]?.properties[0]?.id||null;selectedRelationship=null;activeTab="properties";render()});document.getElementById("relationForm").addEventListener("submit",createRelationship);document.getElementById("closeRelation").addEventListener("click",()=>document.getElementById("relationModal").classList.remove("show"));document.getElementById("cancelRelation").addEventListener("click",()=>document.getElementById("relationModal").classList.remove("show"));document.getElementById("catalogForm").addEventListener("submit",createCatalog);document.getElementById("closeCatalog").addEventListener("click",()=>document.getElementById("catalogModal").classList.remove("show"));document.getElementById("cancelCatalog").addEventListener("click",()=>document.getElementById("catalogModal").classList.remove("show"));document.getElementById("addObject").addEventListener("click",openObjectDialog);document.getElementById("objectForm").addEventListener("submit",createObject);document.getElementById("closeObject").addEventListener("click",()=>document.getElementById("objectModal").classList.remove("show"));document.getElementById("cancelObject").addEventListener("click",()=>document.getElementById("objectModal").classList.remove("show"));
+    function snapshotCatalog(){return clone({name:model.name,description:model.description,entityTypes:model.entityTypes,relationships:model.relationships})}
+    function renderHistory(){const box=document.getElementById("historyContent"),versions=model.versionHistory||[],drafts=model.draftHistory||[],changes=model.auditLog||[];box.innerHTML=`<div class="history-group"><h3>Published versions</h3>${versions.length?versions.map((v,i)=>`<div class="history-item"><b>v${esc(v.version)}</b> ${i===0?'<span class="pill green">Current</span> ':''}· ${esc(v.note||"Published catalog snapshot")} ${v.snapshot?`<button class="btn small" data-history-snapshot="version" data-history-index="${i}">View snapshot</button>`:""}<time>Published by ${esc(v.publishedBy||"Unknown")}${v.approvedBy?` · Approved by ${esc(v.approvedBy)}`:""} · ${esc(dateLabel(v.publishedAt))}</time></div>`).join(""):'<div class="tiny">No published versions yet.</div>'}</div><div class="history-group"><h3>Saved drafts</h3>${drafts.length?drafts.map((d,i)=>`<div class="history-item"><b>Draft r${esc(d.revision)}</b> ${d.snapshot?`<button class="btn small" data-history-snapshot="draft" data-history-index="${i}">View snapshot</button>`:""}<time>Saved by ${esc(d.savedBy)} · ${esc(dateLabel(d.savedAt))}</time></div>`).join(""):'<div class="tiny">No explicit draft checkpoints yet. Edits auto-save locally.</div>'}</div><div class="history-group"><h3>Recent changes</h3>${changes.length?changes.map(a=>`<div class="history-item">${esc(a.action)}<time>${esc(a.actor)} · ${esc(dateLabel(a.at))}</time></div>`).join(""):'<div class="tiny">No edits recorded yet.</div>'}</div>`}
+    function nextVersion(v){if(!v||v==="Unpublished")return "1.0";const [major=1,minor=0]=String(v).split(".").map(Number);return `${major}.${minor+1}`}
+    function explicitSaveDraft(){clearTimeout(autosaveTimer);model.draftRevision=(model.draftRevision||0)+1;model.draftHistory??=[];model.draftHistory.unshift({revision:model.draftRevision,savedAt:new Date().toISOString(),savedBy:"Meher (SE)",snapshot:snapshotCatalog()});model.draftHistory=model.draftHistory.slice(0,30);recordAudit(`Saved draft revision r${model.draftRevision}`);saveModels();setDraftState(`Draft r${model.draftRevision} saved locally · ${new Date().toLocaleTimeString()}`,"saved");updateVersionDisplay();toast(`Draft r${model.draftRevision} saved in this browser.`)}
+    function publishVersion(){clearTimeout(autosaveTimer);const version=nextVersion(model.publishedVersion);model.publishedVersion=version;model.version=version;model.versionHistory??=[];model.versionHistory.unshift({version,publishedAt:new Date().toISOString(),publishedBy:"Meher (SE)",approvedBy:"Virendra (Architect)",note:`${model.entityTypes.length} objects · ${model.relationships.length} relationships (from draft r${model.draftRevision||0})`,snapshot:snapshotCatalog()});model.versionHistory=model.versionHistory.slice(0,30);recordAudit(`Published ontology version v${version}`);saveModels();render();setDraftState(`Published v${version} locally · ${new Date().toLocaleTimeString()}`,"saved");toast(`Version ${version} published locally in this browser. No KH service was called.`)}
+    document.getElementById("saveDraft").addEventListener("click",explicitSaveDraft);document.getElementById("publish").addEventListener("click",openPublishDiff);
+    function humanizeFieldKey(k){
+      return String(k||"").split("_").map(w=>w==="id"?"ID":w==="ids"?"IDs":w?w[0].toUpperCase()+w.slice(1):"").join(" ");
+    }
+    function syncEmDefaultField(){
+      const t=document.getElementById("emFieldType")?.value, lbl=document.getElementById("emFieldDefaultLabel"), inp=document.getElementById("emFieldDefault");
+      if(!lbl||!inp)return;
+      if(t==="enum"){lbl.textContent="Enum Options (pipe-separated)";inp.placeholder="e.g. Tier 1 | Tier 2";}
+      else{lbl.textContent="Default Value (optional)";inp.placeholder="e.g. 0 or USD";}
+    }
+    document.getElementById("emFieldType").addEventListener("change",syncEmDefaultField);
+    document.getElementById("emFieldName").addEventListener("input",e=>{e.target.dataset.touched="1";});
+    document.getElementById("emFieldTitle").addEventListener("input",e=>{
+      const api=document.getElementById("emFieldName");
+      if(api&&!api.dataset.touched)api.value=e.target.value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+    });
+    function renderEntityManagerTable(){
+      const e=selectedEntityObj();if(!e)return;
+      const fields=(sourceCatalog[e.sourceObject]||[]).map((f,idx)=>({f,idx})).filter(({f})=>f.name!=="created_at"&&f.name!=="updated_at").sort((a,b)=>(a.f.std===false?0:1)-(b.f.std===false?0:1));
+      document.getElementById("emTitle").textContent=`Entity Manager · ${e.sourceObject}`;
+      document.getElementById("emFieldsBody").innerHTML=fields.map(({f,idx})=>`
+        <tr>
+          <td><b>${esc(f.title||humanizeFieldKey(f.name))}</b><div class="mono">${esc(f.name)}</div></td>
+          <td><span class="pill">${esc(f.type)}</span></td>
+          <td>${f.req?'<span class="pill orange">Required</span> ':''}${f.uniq?'<span class="pill blue">Unique</span> ':''}${f.def?`<span class="mono">${esc(f.def)}</span>`:(!f.req&&!f.uniq?'<span class="tiny">—</span>':'')}</td>
+          <td><span class="pill ${f.std!==false?"":"green"}">${f.std!==false?"Standard · Locked":"Custom"}</span></td>
+          <td>${f.std!==false?'<span class="tiny">Protected</span>':`<button type="button" class="btn small" data-em-del="${idx}">Delete</button>`}</td>
+        </tr>
+      `).join("");
+    }
+    function openEntityManagerDialog(){selectedProperty=null;selectedRelationship=null;render();syncEmDefaultField();renderEntityManagerTable();document.getElementById("entityManagerModal").classList.add("show")}
+    document.getElementById("closeEntityManager").addEventListener("click",()=>document.getElementById("entityManagerModal").classList.remove("show"));
+    document.getElementById("emAddFieldBtn").addEventListener("click",()=>{
+      const e=selectedEntityObj();if(!e)return;
+      const titleEl=document.getElementById("emFieldTitle"),nameEl=document.getElementById("emFieldName");
+      const title=titleEl.value.trim(),name=(nameEl.value.trim()||title.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")),type=document.getElementById("emFieldType").value,def=document.getElementById("emFieldDefault").value.trim(),req=document.getElementById("emFieldReq").checked,uniq=document.getElementById("emFieldUniq").checked;
+      if(!name){toast("Enter Field Display Title / API Key");titleEl.focus();return}
+      const list=sourceCatalog[e.sourceObject]||(sourceCatalog[e.sourceObject]=[]);
+      if(list.some(f=>f.name===name)){toast("Field already exists");return}
+      const dispTitle=title||humanizeFieldKey(name);
+      list.push({title:dispTitle,name,type,def,req,uniq,std:false});
+      if(!e.properties.some(p=>p.field===name)){
+        e.properties.push({id:slug(name).replace(/-/g,"")||`prop${Date.now()}`,name:dispTitle,field:name,sourceType:"kh_field",type,status:"Draft",identifier:false,pii:false,definition:`Custom field ${dispTitle} from Entity Manager.`,aliases:[]});
+      }
+      titleEl.value="";nameEl.value="";nameEl.dataset.touched="";document.getElementById("emFieldDefault").value="";document.getElementById("emFieldReq").checked=false;document.getElementById("emFieldUniq").checked=false;
+      recordAudit(`Added custom field ${e.sourceObject}.${name} (${type})`);
+      renderEntityManagerTable();render();
+      toast(`Added ${dispTitle} (${type}) to ${e.sourceObject}`);
+    });
+    document.getElementById("emFieldsBody").addEventListener("click",ev=>{
+      const b=ev.target.closest("[data-em-del]");if(!b)return;
+      const e=selectedEntityObj(),idx=Number(b.dataset.emDel),f=sourceCatalog[e.sourceObject][idx];
+      if(!f||f.std!==false)return;
+      sourceCatalog[e.sourceObject].splice(idx,1);
+      recordAudit(`Removed custom entity field ${e.sourceObject}.${f.name}`);
+      renderEntityManagerTable();renderTab();bindInspector();
+    });
+
+    
+    const STARTER_FNS=[
+      {tok:"SUM()",hint:"Sum linked values"},
+      {tok:"AVG()",hint:"Average linked values"},
+      {tok:"COUNT()",hint:"Count linked items"},
+      {tok:"MIN()",hint:"Minimum value"},
+      {tok:"MAX()",hint:"Maximum value"},
+      {tok:"IF(cond, a, b)",hint:"If / else condition"},
+      {tok:"COALESCE(x, 0)",hint:"Use 0 if blank / empty"}
+    ];
+    function insertAtFmCursor(tok){
+      const ta=document.getElementById("fmInput");if(!ta)return;
+      const s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??ta.value.length;
+      const before=ta.value.slice(0,s),after=ta.value.slice(e);
+      const padL=before&&!/[\s(]$/.test(before)?" ":"";
+      ta.value=before+padL+tok+after;
+      ta.focus();updateFmSyntax();
+    }
+    let fmFieldGroups=[];
+    function renderFmFields(q=""){
+      const term=q.trim().toLowerCase();
+      const box=document.getElementById("fmFieldList");if(!box)return;
+      const html=fmFieldGroups.map((g,idx)=>{
+        const relObj=g.relations[g.activeRel||0];if(!relObj)return "";
+        const relLabel=g.relations.length>1?`${relObj.rel} (${g.relations.length} links)`:relObj.rel;
+        const rows=term?relObj.items.filter(i=>i.name.toLowerCase().includes(term)||g.entity.toLowerCase().includes(term)||relObj.rel.toLowerCase().includes(term)):relObj.items;
+        if(!rows.length)return "";
+        const isOpen=term?true:idx===0;
+        const relPills=g.relations.length>1?`<div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px 0 6px;">${g.relations.map((r,ri)=>`<button type="button" data-fm-grp="${idx}" data-fm-rel="${ri}" style="border:1px solid ${ri===(g.activeRel||0)?"var(--blue)":"#d6dce7"};background:${ri===(g.activeRel||0)?"#eef3ff":"#fff"};color:${ri===(g.activeRel||0)?"var(--blue)":"#52607a"};border-radius:999px;padding:2px 8px;font-size:10px;font-weight:600;cursor:pointer;">${esc(r.rel)}</button>`).join("")}</div>`:"";
+        return `<details ${isOpen?"open":""} style="margin-bottom:4px;">
+          <summary class="fm-acc-sum" style="cursor:pointer;padding:6px 8px;font-size:11px;color:#34415a;background:#f5f7fb;border-radius:6px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <span class="acc-arrow">▸</span>
+              <span style="font-weight:700;color:#1f2b44;white-space:nowrap;">${esc(g.entity)}</span>
+              <span class="tiny" style="font-weight:500;color:#6c7890;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(relLabel)}</span>
+            </span>
+            <span class="pill" style="flex-shrink:0;">${rows.length}</span>
+          </summary>
+          <div style="padding:3px 0 3px 6px;">
+            ${relPills}
+            ${rows.map(item=>`
+              <button type="button" class="nav" style="padding:5px 8px;justify-content:space-between;" data-fm-tok="${esc(item.tok)}">
+                <span class="mono">${esc(item.name)}</span><span class="pill">${esc(item.type)}</span>
+              </button>
+            `).join("")}
+          </div>
+        </details>`;
+      }).join("");
+      box.innerHTML=html||`<div class="tiny" style="padding:10px;">No matching fields.</div>`;
+    }
+    function openFormulaModal(){
+      const e=selectedEntityObj(),p=selectedPropertyObj();if(!e||!p)return;
+      document.getElementById("fmModalTitle").textContent=`Formula Editor · ${e.name}.${p.name}`;
+      document.getElementById("fmInput").value=p.derivedFormula||"";updateFmSyntax();
+      const fs=document.getElementById("fmFieldSearch");if(fs)fs.value="";
+      const skipSys=f=>f.name!=="created_at"&&f.name!=="updated_at";
+      fmFieldGroups=[{
+        entity:e.name,
+        activeRel:0,
+        relations:[{rel:"Current",items:(sourceCatalog[e.sourceObject]||[]).filter(skipSys).map(f=>({name:f.name,type:f.type,tok:`${e.name}.${f.name}`}))}]
+      }];
+      const byEnt=new Map();
+      const links=model.relationships.filter(r=>r.from===e.id||r.to===e.id);
+      links.forEach(r=>{
+        const vr=viewRelation(r,e.id);if(!vr.to)return;
+        const mustAgg=vr.cardinality==="one-to-many"||vr.cardinality==="many-to-many";
+        const relEntry={
+          rel:`via ${vr.name}`,
+          items:(sourceCatalog[vr.to.sourceObject]||[]).filter(skipSys).map(f=>{
+            const isNum=["decimal","integer","Number / Decimal","Currency","Percent","Integer"].includes(f.type);
+            const fnName=isNum?"SUM":"COUNT";
+            return {name:f.name,type:f.type,tok:mustAgg?`${fnName}(${vr.to.name}.${f.name})`:`${vr.to.name}.${f.name}`};
+          })
+        };
+        if(!byEnt.has(vr.to.id)){
+          const grp={entity:vr.to.name,activeRel:0,relations:[relEntry]};
+          byEnt.set(vr.to.id,grp);
+          fmFieldGroups.push(grp);
+        }else{
+          byEnt.get(vr.to.id).relations.push(relEntry);
+        }
+      });
+      renderFmFields("");
+      document.getElementById("fmFnList").innerHTML=STARTER_FNS.map(fn=>`
+        <button type="button" class="nav" style="padding:6px 8px;justify-content:space-between;" data-fm-tok="${esc(fn.tok)}">
+          <span class="mono" style="font-weight:700;">${esc(fn.tok)}</span><span class="tiny">${esc(fn.hint)}</span>
+        </button>
+      `).join("");
+      document.getElementById("formulaModal").classList.add("show");
+    }
+    document.getElementById("inspector").addEventListener("click",ev=>{
+      if(ev.target.closest("#openFormulaModalBtn, #formulaLivePreview"))openFormulaModal();
+    });
+    document.getElementById("formulaModal").addEventListener("click",ev=>{
+      const rp=ev.target.closest("[data-fm-grp]");
+      if(rp){fmFieldGroups[+rp.dataset.fmGrp].activeRel=+rp.dataset.fmRel;renderFmFields(document.getElementById("fmFieldSearch")?.value||"");return;}
+      const b=ev.target.closest("[data-fm-tok]");
+      if(b)insertAtFmCursor(b.dataset.fmTok);
+    });
+    document.getElementById("closeFormulaModal").addEventListener("click",()=>document.getElementById("formulaModal").classList.remove("show"));
+    document.getElementById("cancelFormulaModal").addEventListener("click",()=>document.getElementById("formulaModal").classList.remove("show"));
+    const SAMPLE_RECORDS={
+      Loan:[{loan_id:"LN-101",borrower_ids:["BR-1","BR-2"],status:"Delinquent (30d)",current_balance:485000,origination_date:"2023-04-15",maturity_date:"2053-04-15",interest_rate:6.75,product_type:"Non-QM DSCR",currency:"USD",rental_income:3900,monthly_pitia:3250,flood_zone_risk:"Zone X (Low Risk)"}],
+      Borrower:[
+        {borrower_id:"BR-1",full_name:"Ravi Kumar",monthly_income:8000,monthly_debt_payments:2400,date_of_birth:"1984-07-12",email:"ravi@example.com"},
+        {borrower_id:"BR-2",full_name:"Priya Kumar",monthly_income:5000,monthly_debt_payments:1500,date_of_birth:"1986-11-03",email:"priya@example.com"}
+      ],
+      Collateral:[{collateral_id:"CL-1",asset_type:"Single-Family Home",estimated_value:620000,valuation_date:"2026-09-01"}],
+      HardshipPlan:[{plan_id:"HP-12",loan_id:"LN-101",workout_status:"Active"}],
+      Business:[]
+    };
+    function evalFmSample(expr){
+      if(!expr)return {kind:"empty",text:"—",trace:""};
+      let missing=null;const steps=[];
+      const getRows=ent=>SAMPLE_RECORDS[ent]||[];
+      let js=expr
+        .replace(/\b(SUM|AVG|COUNT|MIN|MAX)\(\s*([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*\)/gi,(_,fn,ent,fld)=>{
+          const rows=getRows(ent);
+          if(!rows.length){missing=`No sample data for ${ent}`;return "NaN";}
+          const vals=rows.map(r=>r[fld]).filter(v=>v!==undefined&&v!==null&&v!=="");
+          if(!vals.length){missing=`No data for ${ent}.${fld}`;return "NaN";}
+          const f=fn.toUpperCase();
+          if(f==="COUNT"){steps.push(`${vals.length} items (${vals.join(", ")})`);return String(vals.length);}
+          const nums=vals.map(Number).filter(n=>!Number.isNaN(n));
+          if(!nums.length){missing=`${ent}.${fld} is not numeric`;return "NaN";}
+          let out=0;
+          if(f==="SUM")out=nums.reduce((a,b)=>a+b,0);
+          else if(f==="AVG")out=nums.reduce((a,b)=>a+b,0)/nums.length;
+          else if(f==="MIN")out=Math.min(...nums);
+          else if(f==="MAX")out=Math.max(...nums);
+          steps.push(`${f}(${nums.map(n=>n.toLocaleString()).join(", ")}) = ${out.toLocaleString()}`);
+          return String(out);
+        })
+        .replace(/\b([A-Za-z_]\w*)\.([A-Za-z_]\w*)\b/g,(_,ent,fld)=>{
+          const rows=getRows(ent);
+          if(!rows.length){missing=missing||`No sample data for ${ent}`;return "null";}
+          const v=rows[0][fld];
+          if(v===undefined){missing=missing||`No data for ${ent}.${fld}`;return "null";}
+          steps.push(`${ent}.${fld} = ${v}`);
+          return JSON.stringify(v);
+        })
+        .replace(/\bCOALESCE\(/gi,"((a,b)=>a==null||a===''?b:a)(")
+        .replace(/\bIF\(/gi,"((c,a,b)=>c?a:b)(");
+      if(missing)return {kind:"nodata",text:missing,trace:""};
+      try{
+        const res=Function(`"use strict";return (${js})`)();
+        if(res===null||res===undefined||Number.isNaN(res))return {kind:"nodata",text:"No data",trace:""};
+        const valText=typeof res==="number"?(Number.isInteger(res)?res.toLocaleString():Number(res.toFixed(4)).toString()):String(res);
+        return {kind:"ok",text:valText,trace:steps.join(" · ")};
+      }catch{
+        return {kind:"err",text:"Unable to resolve expression",trace:""};
+      }
+    }
+    function updateFmSyntax(){
+      const v=(document.getElementById("fmInput")?.value||"").trim(), el=document.getElementById("fmSyntaxHint"), pv=document.getElementById("fmPreviewVal"), pt=document.getElementById("fmPreviewTrace");if(!el)return true;
+      let bal=0;for(const ch of v){if(ch==="(")bal++;if(ch===")")bal--;if(bal<0)break;}
+      if(!v){el.textContent="";if(pv){pv.textContent="—";pv.style.color="#6c7890";}if(pt)pt.textContent="";return false;}
+      if(bal!==0){el.textContent="Unbalanced parentheses ( ).";el.style.color="#b42318";if(pv){pv.textContent="Fix syntax";pv.style.color="#b42318";}if(pt)pt.textContent="";return false;}
+      el.textContent="Syntax OK";el.style.color="#14764a";
+      if(pv){
+        const r=evalFmSample(v);
+        pv.textContent=r.text;
+        pv.style.color=r.kind==="ok"?"#14764a":r.kind==="nodata"?"#9a5b0a":"#b42318";
+        if(pt)pt.textContent=r.trace?`(${r.trace})`:"";
+      }
+      return true;
+    }
+    document.getElementById("fmInput").addEventListener("input",updateFmSyntax);document.getElementById("fmFieldSearch").addEventListener("input",e=>renderFmFields(e.target.value));
+    function runJunoFormula(){
+      const q=(document.getElementById("junoFormulaPrompt")?.value||"").toLowerCase().trim();
+      const ta=document.getElementById("fmInput");if(!q||!ta){toast("Describe the formula for Juno first");return}
+      let out="";
+      if((q.includes("debt")&&q.includes("income"))||q.includes("dti")) out="SUM(Borrower.monthly_debt_payments) / SUM(Borrower.monthly_income)";
+      else if((q.includes("rent")&&q.includes("pitia"))||q.includes("dscr")) out="Loan.rental_income / Loan.monthly_pitia";
+      else if((q.includes("count")||q.includes("total")||q.includes("how many")||q.includes("sum"))&&q.includes("borrower")&&!q.includes("income")&&!q.includes("debt")) out="COUNT(Borrower.borrower_id)";
+      else if((q.includes("total")||q.includes("sum"))&&q.includes("debt")) out="SUM(Borrower.monthly_debt_payments)";
+      else if((q.includes("total")||q.includes("sum"))&&q.includes("income")) out="SUM(Borrower.monthly_income)";
+      else if((q.includes("avg")||q.includes("average"))&&q.includes("income")) out="AVG(Borrower.monthly_income)";
+      else if(q.includes("balance")) out="Loan.current_balance";
+      else out="SUM(Borrower.monthly_debt_payments) / SUM(Borrower.monthly_income)";
+      ta.value=out;updateFmSyntax();
+      toast("Juno drafted formula from your prompt");
+    }
+    document.getElementById("junoFormulaBtn").addEventListener("click",runJunoFormula);
+    document.getElementById("junoFormulaPrompt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runJunoFormula();}});
+
+    document.getElementById("saveFormulaModal").addEventListener("click",()=>{if(!updateFmSyntax()){toast("Fix formula syntax first");return}
+      const p=selectedPropertyObj();if(!p)return;
+      const fm=document.getElementById("fmInput").value.trim();
+      p.derivedFormula=fm;
+      if(/^COUNT\(/i.test(fm)&&!/[+\-*/]/.test(fm)) p.type="integer";
+      else if(/IF\([^)]*["']/.test(fm)) p.type="string";
+      else if(/(SUM\(|AVG\(|MIN\(|MAX\(|[+\-*/])/i.test(fm)) p.type="decimal";
+      document.getElementById("formulaModal").classList.remove("show");
+      recordAudit(`Updated formula on ${p.name}`);
+      render();
+      toast("Formula updated");
+    });
+
+        // Alias chip add/remove inside inspector
+    document.getElementById("inspector").addEventListener("click",ev=>{
+      const rm=ev.target.closest("[data-remove-alias]");
+      if(rm){const p=selectedPropertyObj();if(!p)return;p.aliases.splice(Number(rm.dataset.removeAlias),1);recordAudit(`Removed alias on ${p.name}`);render();return}
+      if(ev.target.id==="addAliasBtn"){const p=selectedPropertyObj(),inp=document.getElementById("newAliasInput");if(!p||!inp)return;const v=inp.value.trim();if(!v)return;p.aliases=p.aliases||[];if(!p.aliases.includes(v))p.aliases.push(v);recordAudit(`Added alias "${v}" to ${p.name}`);render()}
+    });
+    document.getElementById("inspector").addEventListener("keydown",ev=>{
+      if(ev.key==="Enter"&&ev.target.id==="newAliasInput"){ev.preventDefault();document.getElementById("addAliasBtn")?.click()}
+    });
+
+    // Publish Diff Modal
+    function openPublishDiff(){
+      const comp=compileOntology();
+      const pending=(model.auditLog||[]).slice(0,12);
+      document.getElementById("confirmPublishBtn").disabled=!comp.ok;
+      document.getElementById("pdSummary").innerHTML=`
+        ${comp.errors.length?`<div class="binding" style="border-color:#f5c2c0;background:#fff5f5;margin-bottom:8px;"><b>Compile Failed (${comp.errors.length} error):</b><br>${comp.errors.map(esc).join("<br>")}</div>`:`<div class="binding" style="background:#e9f7ef;margin-bottom:8px;"><b>Compile &amp; Validate Passed</b></div>`}
+        ${comp.warnings.length?`<div class="binding" style="background:#fff4e2;margin-bottom:8px;"><b>Unapproved (${comp.warnings.length}):</b><br>${comp.warnings.map(esc).join("<br>")}</div>`:""}
+        <div style="font-size:11px;font-weight:700;color:#78849b;text-transform:uppercase;margin-bottom:6px;">Recent Changes in This Draft</div>
+        ${pending.length?pending.map(a=>`<div class="history-item">${esc(a.action)}<time>${esc(dateLabel(a.at))}</time></div>`).join(""):'<div class="tiny">No new edits since last publish.</div>'}
+      `;
+      document.getElementById("publishDiffModal").classList.add("show");
+    }
+    document.getElementById("closePublishDiff").addEventListener("click",()=>document.getElementById("publishDiffModal").classList.remove("show"));
+    document.getElementById("cancelPublishDiff").addEventListener("click",()=>document.getElementById("publishDiffModal").classList.remove("show"));
+    document.getElementById("confirmPublishBtn").addEventListener("click",()=>{document.getElementById("publishDiffModal").classList.remove("show");publishVersion()});
+
+    document.getElementById("viewHistory").addEventListener("click",()=>{renderHistory();document.getElementById("historyModal").classList.add("show")});document.getElementById("historyContent").addEventListener("click",e=>{const b=e.target.closest("[data-history-snapshot]");if(!b)return;const list=b.dataset.historySnapshot==="version"?model.versionHistory:model.draftHistory,record=list[Number(b.dataset.historyIndex)];if(record?.snapshot){document.getElementById("jsonContent").textContent=JSON.stringify(record.snapshot,null,2);document.getElementById("jsonModal").classList.add("show")}});document.getElementById("closeHistory").addEventListener("click",()=>document.getElementById("historyModal").classList.remove("show"));document.getElementById("historyModal").addEventListener("click",e=>{if(e.target.id==="historyModal")e.currentTarget.classList.remove("show")});
+    const focusedValues=new WeakMap();const isEditableControl=el=>el instanceof HTMLElement&&el.matches("[data-bind],[data-rel],[data-join-index]");const controlValue=el=>el.type==="checkbox"?String(el.checked):String(el.value??"");
+    document.addEventListener("focusin",e=>{if(isEditableControl(e.target))focusedValues.set(e.target,controlValue(e.target))});document.addEventListener("input",e=>{if(isEditableControl(e.target))markDirty()});document.addEventListener("change",e=>{if(!isEditableControl(e.target))return;const before=focusedValues.get(e.target),after=controlValue(e.target);if(before!==undefined&&before!==after)recordAudit(`${controlDescription(e.target)}: “${before.slice(0,80)}” → “${after.slice(0,80)}”`)});
+    document.getElementById("resetDemoBtn").addEventListener("click",()=>{if(!confirm("Reset demo back to initial state (Loan & Borrower only)?"))return;localStorage.removeItem("jxOntologyDraftsB2");localStorage.removeItem("jxSourceCatalogB2");location.reload();});
+    document.getElementById("viewJson").addEventListener("click",()=>{document.getElementById("jsonContent").textContent=JSON.stringify(model,null,2);document.getElementById("jsonModal").classList.add("show")});document.getElementById("closeJson").addEventListener("click",()=>document.getElementById("jsonModal").classList.remove("show"));document.getElementById("jsonModal").addEventListener("click",e=>{if(e.target.id==="jsonModal")e.currentTarget.classList.remove("show")});document.addEventListener("keydown",e=>{if(e.key==="Escape"){["genModal","testModal","formulaModal","entityManagerModal","publishDiffModal"].forEach(id=>document.getElementById(id)?.classList.remove("show"));document.getElementById("jsonModal").classList.remove("show");document.getElementById("historyModal").classList.remove("show");document.getElementById("relationModal").classList.remove("show");document.getElementById("catalogModal").classList.remove("show");document.getElementById("objectModal").classList.remove("show")}});
+    render();
+
+    // Deep module: compileOntology() validates bindings, derived formulas, and PII rules
+    function compileOntology(){
+      const errors=[], warnings=[];
+      model.entityTypes.forEach(e=>{
+        const fields=new Set((sourceCatalog[e.sourceObject]||[]).map(f=>f.name));
+        e.properties.forEach(p=>{
+          const st=p.sourceType||"kh_field";
+          if(st==="kh_field"){
+            if(!p.field) errors.push(`${e.name}.${p.name}: missing KH field binding.`);
+            else if(!fields.has(p.field)) errors.push(`${e.name}.${p.name}: bound field "${p.field}" not found in ${e.sourceObject}.`);
+          }else if(st==="derived_formula"){
+            if(!p.derivedFormula||!p.derivedFormula.trim()) errors.push(`${e.name}.${p.name}: empty derived formula.`);
+          }else if(st==="derived_link"){
+            if(!p.derivedLink||!p.derivedTargetProp) errors.push(`${e.name}.${p.name}: incomplete linked aggregation.`);
+          }
+          if((p.status||"Draft")!=="Approved") warnings.push(`${e.name}.${p.name} is "${p.status||"Draft"}" (not Approved).`);
+        });
+      });
+      model.relationships.forEach(r=>{
+        const fromOk=model.entityTypes.some(e=>e.id===r.from), toOk=model.entityTypes.some(e=>e.id===r.to);
+        if(!fromOk||!toOk) errors.push(`Relationship "${r.name}" points to missing entity.`);
+      });
+      return { ok: errors.length===0, errors, warnings };
+    }
+
+    // Global Search Bar
+    const searchInput=document.getElementById("globalSearch"), searchBox=document.getElementById("globalSearchResults");
+    function runGlobalSearch(q){
+      const term=q.trim().toLowerCase();
+      if(!term){searchBox.classList.remove("show");return}
+      const hits=[];
+      model.entityTypes.forEach(e=>{
+        if(e.name.toLowerCase().includes(term)||(e.aliases||[]).some(a=>a.toLowerCase().includes(term)))
+          hits.push({kind:"Entity",label:e.name,sub:e.sourceObject,eid:e.id,pid:null});
+        e.properties.forEach(p=>{
+          if(p.name.toLowerCase().includes(term)||(p.field||"").toLowerCase().includes(term)||(p.aliases||[]).some(a=>a.toLowerCase().includes(term)))
+            hits.push({kind:"Property",label:`${e.name}.${p.name}`,sub:p.pii?"PII":p.type,eid:e.id,pid:p.id});
+        });
+      });
+      searchBox.innerHTML=hits.length?hits.slice(0,12).map((h,i)=>`<button type="button" class="search-item" data-hit="${i}"><span><b>${esc(h.label)}</b></span><span class="pill">${esc(h.kind)} · ${esc(h.sub)}</span></button>`).join(""):`<div class="tiny" style="padding:10px;">No matching entities or properties.</div>`;
+      searchBox._hits=hits;
+      searchBox.classList.add("show");
+    }
+    searchInput.addEventListener("input",e=>runGlobalSearch(e.target.value));
+    searchBox.addEventListener("click",e=>{
+      const b=e.target.closest("[data-hit]");if(!b)return;
+      const h=searchBox._hits[Number(b.dataset.hit)];if(!h)return;
+      selectedEntity=h.eid;selectedProperty=h.pid;selectedRelationship=null;activeTab="properties";
+      searchBox.classList.remove("show");searchInput.value="";render();
+    });
+    document.addEventListener("click",e=>{if(!e.target.closest(".search-wrap"))searchBox.classList.remove("show")});
+
+    // Test with Agent (MCP Preview)
+    function runAgentPreview(){
+      const comp=compileOntology();
+      document.getElementById("testCompileStatus").innerHTML=comp.ok
+        ? `<div class="binding" style="background:#e9f7ef;"><b>Compile Passed</b>${comp.warnings.length?` · <details style="display:inline;"><summary style="cursor:pointer;color:#9a5b0a;font-weight:700;">${comp.warnings.length} unapproved warning(s)</summary><div class="tiny" style="margin-top:4px;">${comp.warnings.map(esc).join("<br>")}</div></details>`:""}</div>`
+        : `<div class="binding" style="background:#fff5f5;border-color:#f5c2c0;"><b>Compile Errors (${comp.errors.length}):</b> ${comp.errors.map(esc).join(" | ")}</div>`;
+      const root=model.entityTypes.find(e=>e.id==="loan")||model.entityTypes[0];
+      const rootRow=(root&&SAMPLE_RECORDS[root.sourceObject]?.[0])||{};
+      const resolved={};
+      (root?.properties||[]).forEach(p=>{
+        const key=p.field||slug(p.name).replace(/-/g,"_");
+        if(p.pii){resolved[key]="***MASKED (PII)***";return;}
+        const st=p.sourceType||"kh_field";
+        if(st==="derived_formula"){
+          const r=evalFmSample(p.derivedFormula||"");
+          resolved[key]=r.kind==="ok"?r.text:r.text;
+        }else if(st==="derived_link"){
+          const link=model.relationships.find(r=>r.name===p.derivedLink);
+          const vr=link?viewRelation(link,root.id):null;
+          const fn=(p.derivedAgg||"$sum").replace("$","").toUpperCase();
+          const expr=vr?.to&&p.derivedTargetProp?`${fn}(${vr.to.name}.${p.derivedTargetProp})`:"";
+          const r=expr?evalFmSample(expr):{kind:"nodata",text:"Incomplete link"};
+          resolved[key]=r.text;
+        }else{
+          resolved[key]=rootRow[p.field]!==undefined?rootRow[p.field]:"No sample data";
+        }
+      });
+      const neighbors={}, maskedFields=[];
+      model.relationships.filter(r=>r.from===root?.id||r.to===root?.id).forEach(r=>{
+        const vr=viewRelation(r,root.id);if(!vr.to)return;
+        const rows=SAMPLE_RECORDS[vr.to.sourceObject]||[];
+        const relKey=slug(vr.name).replace(/-/g,"_");
+        neighbors[relKey]=rows.map(row=>{
+          const obj={};
+          (vr.to.properties||[]).forEach(p=>{
+            const k=p.field||slug(p.name).replace(/-/g,"_");
+            if(p.pii){obj[k]="***MASKED (PII)***";if(!maskedFields.includes(`${vr.to.name}.${k}`))maskedFields.push(`${vr.to.name}.${k}`);}
+            else obj[k]=row[p.field]??"No data";
+          });
+          return obj;
+        });
+      });
+      const q=(document.getElementById("testPromptInput")?.value||"").trim();
+      const parts=[];
+      if(resolved.debt_to_income_dti!==undefined||resolved.dti!==undefined) parts.push(`<b>DTI:</b> ${esc(String(resolved.debt_to_income_dti??resolved.dti))}`);
+      if(resolved.dscr_ratio!==undefined) parts.push(`<b>DSCR:</b> ${esc(String(resolved.dscr_ratio))}`);
+      if(resolved.flood_zone_risk!==undefined) parts.push(`<b>Flood Zone:</b> ${esc(String(resolved.flood_zone_risk))}`);
+      if(resolved.current_balance!==undefined) parts.push(`<b>Balance:</b> $${Number(resolved.current_balance).toLocaleString()}`);
+      const ansEl=document.getElementById("testAgentAnswer");
+      if(ansEl){
+        ansEl.innerHTML=`<div style="font-size:10px;font-weight:800;color:var(--blue);text-transform:uppercase;margin-bottom:4px;">Agent Response (Grounded on ${esc(root?.name||"Object")} #101)</div>
+          <div>${parts.join(" · ")||"Properties resolved from Ontology."}</div>
+          <div class="tiny" style="margin-top:4px;color:#52607a;">${maskedFields.length?`<b>PII Guardrail:</b> Masked ${esc(maskedFields.join(", "))} before sending to agent.`:`No PII fields masked on connected objects.`}</div>`;
+      }
+      const samplePayload={
+        query: q,
+        catalog: model.name,
+        version: model.publishedVersion||"Draft",
+        root_entity: root?`${root.name}#101`:"None",
+        resolved_properties: resolved,
+        one_hop_neighbors: neighbors
+      };
+      document.getElementById("testMcpOutput").textContent=JSON.stringify(samplePayload,null,2);
+    }
+    document.getElementById("openTestModalBtn").addEventListener("click",()=>{runAgentPreview();document.getElementById("testModal").classList.add("show")});
+    document.getElementById("runTestAgentBtn").addEventListener("click",runAgentPreview);
+    document.getElementById("testPromptInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runAgentPreview();}});
+    document.getElementById("closeTestModal").addEventListener("click",()=>document.getElementById("testModal").classList.remove("show"));document.getElementById("closeTestBottomBtn").addEventListener("click",()=>document.getElementById("testModal").classList.remove("show"));document.getElementById("closeEmBottomBtn").addEventListener("click",()=>document.getElementById("entityManagerModal").classList.remove("show"));
+    let genMode="doc", genProposals=[];
+    document.getElementById("openGenModalBtn").addEventListener("click",()=>{
+      document.getElementById("genPreviewBox").style.display="none";
+      document.getElementById("genStatusText").textContent="Ready to extract draft items.";
+      const eb=document.getElementById("runGenAnalyzeBtn");if(eb){eb.textContent="Extract";eb.classList.add("primary");}
+      document.getElementById("genModal").classList.add("show");
+    });
+    document.getElementById("closeGenModal").addEventListener("click",()=>document.getElementById("genModal").classList.remove("show"));
+    document.getElementById("cancelGenModal").addEventListener("click",()=>document.getElementById("genModal").classList.remove("show"));
+    document.getElementById("genModeDocBtn").addEventListener("click",()=>{
+      genMode="doc";
+      document.getElementById("genModeDocBtn").classList.add("primary");
+      document.getElementById("genModeDbBtn").classList.remove("primary");
+      document.getElementById("genDocPane").style.display="block";
+      document.getElementById("genDbPane").style.display="none";
+      document.getElementById("genPreviewBox").style.display="none";
+    });
+    document.getElementById("genModeDbBtn").addEventListener("click",()=>{
+      genMode="db";
+      document.getElementById("genModeDbBtn").classList.add("primary");
+      document.getElementById("genModeDocBtn").classList.remove("primary");
+      document.getElementById("genDocPane").style.display="none";
+      document.getElementById("genDbPane").style.display="block";
+      document.getElementById("genPreviewBox").style.display="none";
+    });
+    document.getElementById("runGenAnalyzeBtn").addEventListener("click",()=>{
+      const fileCount=document.getElementById("genFileInput")?.files?.length||1;
+      const srcLabel=genMode==="db"?(document.getElementById("genHubSelect")?.value||"Integration Hub"):(fileCount>1?`${fileCount} PDFs`:"Acra_NonQM_Servicing_Guidelines.pdf");
+      genProposals=[
+        {id:"gp_ent",area:"Entities",checked:true,badge:"New Entity",badgeCls:"orange",title:"Create HardshipPlan",desc:"Servicing workout / forbearance entity bound to KH object HardshipPlan.",why:`${srcLabel} §3: Requires tracking forbearance & modification plans per loan.`},
+        {id:"gp_prop_flood",area:"Properties",checked:true,badge:"KH Field · Non-PII",badgeCls:"green",title:"Loan.flood_zone_risk (string)",desc:"Special flood hazard risk level for underwriting compliance.",why:`${srcLabel} §1: "Verify FEMA Flood Zone designation on every collateral property."`},
+        {id:"gp_prop_dscr",area:"Properties",checked:true,badge:"Derived Formula",badgeCls:"blue",title:"Loan.dscr_ratio (decimal)",desc:"Formula: Loan.rental_income / Loan.monthly_pitia · Unit: Decimal / Ratio",why:`${srcLabel} §2: Defines DSCR = Gross Rental Income / Monthly PITIA.`},
+        {id:"gp_rel",area:"Relationships",checked:true,badge:"1:N Link",badgeCls:"blue",title:"Loan → hasHardshipPlan → HardshipPlan",desc:"Auto-suggested join: HardshipPlan.loan_id = Loan.loan_id",why:`${srcLabel} §3: One loan can enter multiple sequential workout plans.`},
+        {id:"gp_em_flood",area:"Entity Manager Fields",checked:true,badge:"Custom Field",badgeCls:"green",title:"Loan.flood_zone_risk (string)",desc:"Adds custom field to Loan in Entity Manager.",why:`Needed so Loan.flood_zone_risk property can bind to a physical KH column.`},
+        {id:"gp_em_rent",area:"Entity Manager Fields",checked:true,badge:"Missing in Loan",badgeCls:"orange",title:"Loan.rental_income (decimal)",desc:"Flagged missing in Loan; required by DSCR formula.",why:`Required numerator for Loan.dscr_ratio formula (not in base Loan schema).`},
+        {id:"gp_em_pitia",area:"Entity Manager Fields",checked:true,badge:"Missing in Loan",badgeCls:"orange",title:"Loan.monthly_pitia (decimal)",desc:"Flagged missing in Loan; required by DSCR formula.",why:`Required denominator for Loan.dscr_ratio formula (not in base Loan schema).`}
+      ];
+      const areas=["Entities","Properties","Relationships","Entity Manager Fields"];
+      document.getElementById("genProposalsList").innerHTML=`
+        <div class="binding" style="border-color:#f5c2c0;background:#fff5f5;margin-bottom:10px;"><b>Conflict Check (1 Flag):</b> <code>rental_income</code> and <code>monthly_pitia</code> are missing in <code>Loan</code> Entity Manager. Grouped below under <b>Entity Manager Fields</b>.</div>
+        ${areas.map(area=>{
+          const items=genProposals.map((g,i)=>({g,i})).filter(x=>x.g.area===area);
+          return `<details open style="margin-bottom:6px;">
+            <summary class="fm-acc-sum" style="cursor:pointer;padding:7px 10px;font-size:11px;font-weight:700;color:#1f2b44;background:#f5f7fb;border-radius:7px;list-style:none;display:flex;justify-content:space-between;align-items:center;">
+              <span style="display:flex;align-items:center;gap:6px;"><span class="acc-arrow">▸</span><span>${esc(area)}</span></span>
+              <span class="pill">${items.length}</span>
+            </summary>
+            <div style="padding:6px 0 2px 10px;">
+              ${items.map(({g,i})=>`
+                <label style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;background:#fff;">
+                  <input type="checkbox" data-gp-idx="${i}" ${g.checked?"checked":""} style="width:auto;margin-top:3px;">
+                  <div>
+                    <div><b>${esc(g.title)}</b> <span class="pill ${g.badgeCls}" style="margin-left:6px;">${esc(g.badge)}</span></div>
+                    <div class="tiny" style="margin-top:2px;">${esc(g.desc)}</div>
+                    <div class="tiny" style="margin-top:3px;color:#3b4d71;"><b>Why:</b> ${esc(g.why)}</div>
+                  </div>
+                </label>
+              `).join("")}
+            </div>
+          </details>`;
+        }).join("")}
+      `;
+      document.getElementById("genPreviewBox").style.display="block";
+      document.getElementById("genStatusText").textContent=`Draft ready (${srcLabel}) · 7 changes across 4 areas, 1 conflict flagged.`;
+      const eb=document.getElementById("runGenAnalyzeBtn");if(eb){eb.textContent="Re-extract";eb.classList.remove("primary");}
+    });
+    document.getElementById("genProposalsList").addEventListener("change",ev=>{
+      const idx=ev.target.dataset?.gpIdx;
+      if(idx!==undefined)genProposals[Number(idx)].checked=ev.target.checked;
+    });
+    document.getElementById("applyGenBtn").addEventListener("click",()=>{
+      const picked=new Set(genProposals.filter(x=>x.checked).map(x=>x.id));
+      if(!picked.size){toast("Select at least one proposal");return}
+      const loan=model.entityTypes.find(e=>e.id==="loan")||model.entityTypes[0];
+      const sc=loan?(sourceCatalog[loan.sourceObject]||(sourceCatalog[loan.sourceObject]=[])):[];
+      if(picked.has("gp_em_flood")&&!sc.some(f=>f.name==="flood_zone_risk"))sc.push({title:"Flood Zone Risk",name:"flood_zone_risk",type:"string",def:"",req:false,uniq:false,std:false});
+      if(picked.has("gp_em_rent")&&!sc.some(f=>f.name==="rental_income"))sc.push({title:"Rental Income",name:"rental_income",type:"decimal",def:"0",req:false,uniq:false,std:false});
+      if(picked.has("gp_em_pitia")&&!sc.some(f=>f.name==="monthly_pitia"))sc.push({title:"Monthly PITIA",name:"monthly_pitia",type:"decimal",def:"0",req:false,uniq:false,std:false});
+      if(picked.has("gp_prop_flood")&&loan&&!loan.properties.some(x=>x.id==="floodZoneRisk")){
+        loan.properties.push({id:"floodZoneRisk",status:"In Review",name:"Flood zone risk",field:"flood_zone_risk",sourceType:"kh_field",type:"string",identifier:false,definition:"Special flood hazard risk level for underwriting compliance.",aliases:["FEMA Flood Zone"]});
+      }
+      if(picked.has("gp_prop_dscr")&&loan&&!loan.properties.some(x=>x.id==="dscrRatio")){
+        loan.properties.push({id:"dscrRatio",status:"In Review",name:"DSCR Ratio",field:"",sourceType:"derived_formula",derivedFormula:"Loan.rental_income / Loan.monthly_pitia",type:"decimal",identifier:false,definition:"Debt Service Coverage Ratio for Non-QM / Commercial underwriting.",aliases:["DSCR"],unit:"Decimal / Ratio"});
+      }
+      if(picked.has("gp_ent")&&!model.entityTypes.some(e=>e.id==="hardship-plan")){
+        sourceCatalog.HardshipPlan=[{name:"plan_id",type:"string",std:false},{name:"loan_id",type:"string",std:false},{name:"workout_status",type:"enum",std:false}];
+        model.entityTypes.push({id:"hardship-plan",name:"HardshipPlan",description:"Servicing workout or forbearance plan linked to a loan.",aliases:["Workout Plan"],sourceObject:"HardshipPlan",properties:[{id:"planId",status:"In Review",name:"Plan ID",field:"plan_id",type:"string",sourceType:"kh_field",pii:false,identifier:true,definition:"Unique hardship plan ID.",aliases:[]},{id:"workoutStatus",status:"In Review",name:"Workout status",field:"workout_status",type:"enum",sourceType:"kh_field",pii:false,identifier:false,definition:"Current servicing workout state.",aliases:[]}]});
+      }
+      if(picked.has("gp_rel")&&loan&&model.entityTypes.some(e=>e.id==="hardship-plan")&&!model.relationships.some(r=>r.name==="hasHardshipPlan")){
+        model.relationships.push({id:`hasHardshipPlan-${Date.now()}`,name:"hasHardshipPlan",inverseName:"forLoan",from:loan.id,to:"hardship-plan",cardinality:"one-to-many",description:"A loan can have one or more servicing hardship plans.",binding:{steps:[{leftObject:loan.sourceObject,leftField:"loan_id",rightObject:"HardshipPlan",rightField:"loan_id"}]}});
+      }
+      normalizeCatalog(model);
+      recordAudit(`Applied ${picked.size} extracted item(s)`);
+      saveModels();
+      document.getElementById("genModal").classList.remove("show");
+      render();
+      toast(`Applied ${picked.size} item(s) as In Review`);
+    });
+  </script>
+</body>
+</html>
