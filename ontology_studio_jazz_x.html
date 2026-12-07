@@ -489,12 +489,29 @@
       if(api&&!api.dataset.touched)api.value=e.target.value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
     });
     let emDraftRules=[], emOpenMenuIdx=null;
-    const EM_RULE_TYPES=[["required","Required",false],["unique","Unique",false],["min","Min value",true],["max","Max value",true],["minLen","Min length",true],["maxLen","Max length",true],["regex","Regex pattern",true],["email","Email format",false],["uuid","UUID format",false]];
+    const EM_RULE_TYPES=[
+      ["required","Required",false],
+      ["unique","Unique",false],
+      ["gt","Greater than (>)",true],
+      ["lt","Less than (<)",true],
+      ["min","Min value (≥)",true],
+      ["max","Max value (≤)",true],
+      ["multiple","Multiple of",true],
+      ["len","Exact length",true],
+      ["minLen","Min length",true],
+      ["maxLen","Max length",true],
+      ["regex","Pattern (Regex)",true],
+      ["email","Format: Email",false],
+      ["url","Format: URL",false],
+      ["uuid","Format: UUID",false],
+      ["uniqueItems","Unique items",false]
+    ];
     function allowedRuleTypesFor(ft){
-      if(ft==="integer"||ft==="decimal")return EM_RULE_TYPES.filter(([k])=>["required","unique","min","max","regex"].includes(k));
-      if(ft==="date"||ft==="datetime")return EM_RULE_TYPES.filter(([k])=>["required","min","max"].includes(k));
+      if(ft==="integer"||ft==="decimal")return EM_RULE_TYPES.filter(([k])=>["required","unique","gt","lt","min","max","multiple"].includes(k));
+      if(ft==="date"||ft==="datetime")return EM_RULE_TYPES.filter(([k])=>["required","gt","lt","min","max"].includes(k));
+      if(ft==="array<string>")return EM_RULE_TYPES.filter(([k])=>["required","uniqueItems","minLen","maxLen"].includes(k));
       if(ft==="enum"||ft==="boolean")return EM_RULE_TYPES.filter(([k])=>k==="required");
-      return EM_RULE_TYPES.filter(([k])=>["required","unique","minLen","maxLen","regex","email","uuid"].includes(k));
+      return EM_RULE_TYPES.filter(([k])=>["required","unique","len","minLen","maxLen","regex","email","url","uuid"].includes(k));
     }
     function renderEmRules(){
       const listEl=document.getElementById("emRulesList");if(!listEl)return;
