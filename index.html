@@ -491,7 +491,7 @@
     let emDraftRules=[], emOpenMenuIdx=null;
     const EM_RULE_TYPES=[["required","Required",false],["unique","Unique",false],["min","Min value",true],["max","Max value",true],["minLen","Min length",true],["maxLen","Max length",true],["regex","Regex pattern",true],["email","Email format",false],["uuid","UUID format",false]];
     function allowedRuleTypesFor(ft){
-      if(ft==="integer"||ft==="decimal")return EM_RULE_TYPES.filter(([k])=>["required","unique","min","max"].includes(k));
+      if(ft==="integer"||ft==="decimal")return EM_RULE_TYPES.filter(([k])=>["required","unique","min","max","regex"].includes(k));
       if(ft==="date"||ft==="datetime")return EM_RULE_TYPES.filter(([k])=>["required","min","max"].includes(k));
       if(ft==="enum"||ft==="boolean")return EM_RULE_TYPES.filter(([k])=>k==="required");
       return EM_RULE_TYPES.filter(([k])=>["required","unique","minLen","maxLen","regex","email","uuid"].includes(k));
@@ -569,7 +569,9 @@
     document.getElementById("emAddRuleBtn")?.addEventListener("click",()=>{
       const ft=document.getElementById("emFieldType")?.value||"string";
       const allowed=allowedRuleTypesFor(ft);
-      emDraftRules.push({type:allowed[0][0],val:""});
+      const used=new Set(emDraftRules.map(r=>r.type));
+      const next=allowed.find(([k])=>!used.has(k))||allowed[0];
+      emDraftRules.push({type:next[0],val:""});
       renderEmRules();
     });
     document.getElementById("emRulesList")?.addEventListener("change",ev=>{
