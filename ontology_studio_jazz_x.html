@@ -73,29 +73,22 @@
         </div>
         <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:8px;">
           <div class="formgroup" style="margin:0;flex:1;"><label id="emFieldDefaultLabel" for="emFieldDefault">Default (optional)</label><input id="emFieldDefault" placeholder="e.g. 0 or USD"></div>
-          <div style="display:flex;gap:14px;padding-bottom:7px;font-size:11px;font-weight:600;color:#34415a;">
-            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="emFieldReq" style="width:auto;margin:0;"> Required</label>
-            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="emFieldUniq" style="width:auto;margin:0;"> Unique</label>
-          </div>
           <button type="button" class="btn primary" id="emAddFieldBtn">+ Add Field</button>
         </div>
-        <details id="emValDetails" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px;">
-          <summary style="cursor:pointer;font-size:11px;font-weight:700;color:#3156cf;list-style:none;">▸ Validations (Min / Max / Regex)</summary>
-          <div style="display:grid;grid-template-columns:100px 100px 1fr;gap:8px;margin-top:8px;">
-            <div class="formgroup" style="margin:0;"><label for="emFieldMin">Min</label><input id="emFieldMin" placeholder="300"></div>
-            <div class="formgroup" style="margin:0;"><label for="emFieldMax">Max</label><input id="emFieldMax" placeholder="850"></div>
-            <div class="formgroup" style="margin:0;"><label for="emFieldRegex">Regex Pattern</label><input id="emFieldRegex" placeholder="e.g. ^LON-[0-9]+$"></div>
+        <div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:11px;font-weight:700;color:#34415a;">Validation Rules</span>
+            <button type="button" class="btn small" id="emAddRuleBtn">+ Add validation</button>
           </div>
+          <div id="emRulesList" style="display:flex;flex-direction:column;gap:6px;"></div>
           <div style="display:flex;gap:6px;align-items:center;background:#eef3ff;border:1px solid #cfd8f8;border-radius:7px;padding:6px 8px;margin-top:8px;">
             <span class="pill blue" style="flex-shrink:0;">Juno AI</span>
-            <input id="emJunoRegexPrompt" placeholder="Describe format (e.g. valid email, Loan ID LON-1234, >= 0)..." style="flex:1;border:1px solid #d5dbe6;border-radius:6px;padding:5px 8px;font-size:11px;background:#fff;">
-            <button type="button" class="btn small primary" id="emJunoRegexBtn">Generate</button>
-            <button type="button" class="btn small" data-regex-preset="^[^@\s]+@[^@\s]+\.[^@\s]+$">Email</button>
-            <button type="button" class="btn small" data-regex-preset="^LON-[0-9]{3,6}$">LON-###</button>
+            <input id="emJunoRegexPrompt" placeholder="Describe rules in plain English (e.g. Required, 300 to 850, or Loan ID LON-1234)..." style="flex:1;border:1px solid #d5dbe6;border-radius:6px;padding:5px 8px;font-size:11px;background:#fff;">
+            <button type="button" class="btn small primary" id="emJunoRegexBtn">Apply</button>
           </div>
-        </details>
+        </div>
       </div>
-      <div class="scroll"><table style="min-width:580px;"><thead><tr><th>Field &amp; API Key</th><th>Type</th><th>Validations &amp; Default</th><th>Actions</th></tr></thead><tbody id="emFieldsBody"></tbody></table></div>
+      <div class="scroll"><table style="min-width:560px;"><thead><tr><th>Field &amp; API Key</th><th>Type</th><th>Validations &amp; Default</th><th style="width:40px;"></th></tr></thead><tbody id="emFieldsBody"></tbody></table></div>
       <div class="binding" style="margin-top:10px;"><b>System Fields:</b> <span class="mono">id, created_at, updated_at, created_by, last_updated_by</span></div>
       <div class="actions" style="justify-content:flex-end;margin-top:12px;"><button type="button" class="btn" id="closeEmBottomBtn">Close</button></div>
     </div>
@@ -492,21 +485,49 @@
       const api=document.getElementById("emFieldName");
       if(api&&!api.dataset.touched)api.value=e.target.value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
     });
+    let emDraftRules=[], emOpenMenuIdx=null;
+    const EM_RULE_TYPES=[["required","Required",false],["unique","Unique",false],["min","Min value",true],["max","Max value",true],["minLen","Min length",true],["maxLen","Max length",true],["regex","Regex pattern",true],["email","Email format",false],["uuid","UUID format",false]];
+    function renderEmRules(){
+      const listEl=document.getElementById("emRulesList");if(!listEl)return;
+      if(!emDraftRules.length){listEl.innerHTML=`<div class="tiny" style="color:#818da2;">No rules added. Click <b>+ Add validation</b> or use Juno AI.</div>`;return;}
+      listEl.innerHTML=emDraftRules.map((r,i)=>{
+        const meta=EM_RULE_TYPES.find(x=>x[0]===r.type)||EM_RULE_TYPES[0];
+        const needsVal=meta[2];
+        return `<div style="display:grid;grid-template-columns:150px 1fr 28px;gap:6px;align-items:center;">
+          <select data-rule-type="${i}" style="border:1px solid #d5dbe6;border-radius:6px;padding:5px 7px;font-size:11px;background:#fff;">${EM_RULE_TYPES.map(([k,lbl])=>`<option value="${k}" ${r.type===k?"selected":""}>${lbl}</option>`).join("")}</select>
+          ${needsVal?`<input data-rule-val="${i}" value="${esc(r.val||"")}" placeholder="${r.type==="regex"?"e.g. ^LON-[0-9]+$":"Enter value"}" style="border:1px solid #d5dbe6;border-radius:6px;padding:5px 8px;font-size:11px;">`:`<span class="tiny" style="padding-left:4px;">Enforced automatically</span>`}
+          <button type="button" class="btn small" data-rule-del="${i}" title="Remove rule" style="padding:3px 6px;">×</button>
+        </div>`;
+      }).join("");
+    }
+    function rulesFromField(f){
+      if(Array.isArray(f.rules)&&f.rules.length)return f.rules.map(r=>({...r}));
+      const out=[];
+      if(f.req)out.push({type:"required",val:""});
+      if(f.uniq)out.push({type:"unique",val:""});
+      if(f.min)out.push({type:"min",val:f.min});
+      if(f.max)out.push({type:"max",val:f.max});
+      if(f.regex)out.push({type:"regex",val:f.regex});
+      return out;
+    }
+    function syncRulesToFieldProps(f,rules){
+      f.rules=rules.map(r=>({...r}));
+      f.req=rules.some(r=>r.type==="required");
+      f.uniq=rules.some(r=>r.type==="unique");
+      f.min=rules.find(r=>r.type==="min")?.val||"";
+      f.max=rules.find(r=>r.type==="max")?.val||"";
+      f.regex=rules.find(r=>r.type==="regex")?.val||(rules.some(r=>r.type==="email")?"^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$":rules.some(r=>r.type==="uuid")?"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$":"");
+    }
     function resetEmForm(){
-      emEditIdx=null;
+      emEditIdx=null;emDraftRules=[];emOpenMenuIdx=null;
       document.getElementById("emFormHeading").textContent="Add Field";
       document.getElementById("emCancelEditBtn").style.display="none";
       document.getElementById("emAddFieldBtn").textContent="+ Add Field";
       const t=document.getElementById("emFieldTitle"),n=document.getElementById("emFieldName"),tp=document.getElementById("emFieldType");
       t.value="";t.disabled=false;n.value="";n.disabled=false;n.dataset.touched="";tp.disabled=false;
       document.getElementById("emFieldDefault").value="";
-      document.getElementById("emFieldMin").value="";
-      document.getElementById("emFieldMax").value="";
-      document.getElementById("emFieldRegex").value="";
       document.getElementById("emJunoRegexPrompt").value="";
-      document.getElementById("emValDetails").open=false;
-      document.getElementById("emFieldReq").checked=false;
-      document.getElementById("emFieldUniq").checked=false;
+      renderEmRules();
     }
     function renderEntityManagerTable(){
       const e=selectedEntityObj();if(!e)return;
@@ -514,66 +535,92 @@
       document.getElementById("emTitle").textContent=`Entity Manager · ${e.sourceObject}`;
       document.getElementById("emFieldsBody").innerHTML=fields.map(({f,idx})=>{
         const isStd=f.std!==false;
-        const c=[];
-        if(f.req)c.push('<span class="pill orange">Required</span>');
-        if(f.uniq)c.push('<span class="pill blue">Unique</span>');
-        if(f.min||f.max)c.push(`<span class="pill">Range: ${esc(f.min||"—")}..${esc(f.max||"—")}</span>`);
-        if(f.regex)c.push(`<span class="pill mono">/${esc(f.regex)}/</span>`);
-        if(f.def)c.push(`<span class="mono">${esc(f.def)}</span>`);
+        const rules=rulesFromField(f);
+        const c=rules.map(r=>{
+          if(r.type==="required")return '<span class="pill orange">Required</span>';
+          if(r.type==="unique")return '<span class="pill blue">Unique</span>';
+          if(r.type==="email")return '<span class="pill">Email</span>';
+          if(r.type==="uuid")return '<span class="pill">UUID</span>';
+          if(r.type==="regex")return `<span class="pill mono">/${esc(r.val)}/</span>`;
+          const lbl=EM_RULE_TYPES.find(x=>x[0]===r.type)?.[1]||r.type;
+          return `<span class="pill">${esc(lbl)}: ${esc(r.val)}</span>`;
+        });
+        if(f.def)c.push(`<span class="mono">Default: ${esc(f.def)}</span>`);
+        const menuHtml=emOpenMenuIdx===idx?`<div style="position:absolute;right:0;top:28px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(17,27,54,.12);min-width:130px;padding:4px;">
+          <button type="button" data-em-edit="${idx}" style="display:block;width:100%;text-align:left;border:0;background:transparent;padding:6px 9px;font-size:11px;border-radius:5px;cursor:pointer;">✏️ Edit</button>
+          ${isStd?'':`<button type="button" data-em-del="${idx}" style="display:block;width:100%;text-align:left;border:0;background:transparent;padding:6px 9px;font-size:11px;color:#b42318;border-radius:5px;cursor:pointer;">🗑 Delete</button>`}
+        </div>`:"";
         return `<tr>
           <td><b>${esc(f.title||humanizeFieldKey(f.name))}</b>${isStd?' <span title="Standard field">🔒</span>':''}<div class="mono">${esc(f.name)}</div></td>
           <td><span class="pill">${esc(f.type)}</span></td>
-          <td><div style="display:flex;gap:4px;flex-wrap:wrap;">${c.join("")||'<span class="tiny">—</span>'}</div></td>
-          <td><div style="display:flex;gap:4px;"><button type="button" class="btn small" data-em-edit="${idx}">Edit</button>${isStd?'':`<button type="button" class="btn small" data-em-del="${idx}">Delete</button>`}</div></td>
+          <td><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${c.join("")||'<span class="tiny">—</span>'}<button type="button" class="btn small ghost" data-em-edit="${idx}" title="Edit validations" style="padding:1px 5px;color:#637089;">✎</button></div></td>
+          <td style="position:relative;text-align:right;"><button type="button" class="btn small ghost" data-em-menu="${idx}" aria-label="Row actions" style="font-weight:800;padding:2px 7px;">⋯</button>${menuHtml}</td>
         </tr>`;
       }).join("");
     }
     function openEntityManagerDialog(){selectedProperty=null;selectedRelationship=null;resetEmForm();render();syncEmDefaultField();renderEntityManagerTable();document.getElementById("entityManagerModal").classList.add("show")}
     document.getElementById("closeEntityManager").addEventListener("click",()=>document.getElementById("entityManagerModal").classList.remove("show"));
     document.getElementById("emCancelEditBtn").addEventListener("click",resetEmForm);
+    document.getElementById("emAddRuleBtn")?.addEventListener("click",()=>{emDraftRules.push({type:"min",val:""});renderEmRules();});
+    document.getElementById("emRulesList")?.addEventListener("change",ev=>{
+      const rt=ev.target.dataset?.ruleType;
+      if(rt!==undefined){emDraftRules[Number(rt)].type=ev.target.value;renderEmRules();}
+    });
+    document.getElementById("emRulesList")?.addEventListener("input",ev=>{
+      const rv=ev.target.dataset?.ruleVal;
+      if(rv!==undefined)emDraftRules[Number(rv)].val=ev.target.value;
+    });
+    document.getElementById("emRulesList")?.addEventListener("click",ev=>{
+      const rd=ev.target.closest("[data-rule-del]");
+      if(!rd)return;
+      emDraftRules.splice(Number(rd.dataset.ruleDel),1);
+      renderEmRules();
+    });
     document.getElementById("emJunoRegexBtn")?.addEventListener("click",()=>{
       const q=(document.getElementById("emJunoRegexPrompt")?.value||"").toLowerCase();
-      let rx="^[A-Za-z0-9_-]+$",min="",max="";
-      if(q.includes("email")){rx="^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$";}
-      else if(q.includes("phone")||q.includes("mobile")){rx="^\\+?[1-9]\\d{9,14}$";}
-      else if(q.includes("ssn")){rx="^\\d{3}-\\d{2}-\\d{4}$";}
-      else if(q.includes("lon")||q.includes("loan")){rx="^LON-[0-9]{3,6}$";}
-      else if(q.includes("zip")||q.includes("postal")){rx="^\\d{5}(-\\d{4})?$";}
-      else if(q.includes("uuid")){rx="^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";}
-      if(q.includes(">= 0")||q.includes("positive")||q.includes("non-negative")){min="0";rx="";}
-      if(rx)document.getElementById("emFieldRegex").value=rx;
-      if(min)document.getElementById("emFieldMin").value=min;
-      if(max)document.getElementById("emFieldMax").value=max;
-      toast("Juno applied validation rule");
-    });
-    document.getElementById("emValDetails")?.addEventListener("click",ev=>{
-      const pb=ev.target.closest("[data-regex-preset]");
-      if(!pb)return;
-      document.getElementById("emFieldRegex").value=pb.dataset.regexPreset;
+      if(!q)return;
+      if(q.includes("req")||q.includes("mandatory"))emDraftRules.push({type:"required",val:""});
+      if(q.includes("uniq"))emDraftRules.push({type:"unique",val:""});
+      if(q.includes("email"))emDraftRules.push({type:"email",val:""});
+      else if(q.includes("uuid"))emDraftRules.push({type:"uuid",val:""});
+      else if(q.includes("lon")||q.includes("loan"))emDraftRules.push({type:"regex",val:"^LON-[0-9]{3,6}$"});
+      else if(q.includes("phone"))emDraftRules.push({type:"regex",val:"^\\+?[1-9]\\d{9,14}$"});
+      else if(q.includes("ssn"))emDraftRules.push({type:"regex",val:"^\\d{3}-\\d{2}-\\d{4}$"});
+      const nums=q.match(/\d+(\.\d+)?/g);
+      if(nums&&nums.length>=2&&(q.includes("to")||q.includes("between")||q.includes("-"))){
+        emDraftRules.push({type:"min",val:nums[0]},{type:"max",val:nums[1]});
+      }else if(q.includes(">= 0")||q.includes("positive")){
+        emDraftRules.push({type:"min",val:"0"});
+      }
+      renderEmRules();
+      toast("Juno added validation rule(s)");
     });
     document.getElementById("emAddFieldBtn").addEventListener("click",()=>{
       const e=selectedEntityObj();if(!e)return;
       const titleEl=document.getElementById("emFieldTitle"),nameEl=document.getElementById("emFieldName");
-      const title=titleEl.value.trim(),name=(nameEl.value.trim()||title.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")),type=document.getElementById("emFieldType").value,def=document.getElementById("emFieldDefault").value.trim(),min=document.getElementById("emFieldMin").value.trim(),max=document.getElementById("emFieldMax").value.trim(),regex=document.getElementById("emFieldRegex").value.trim(),req=document.getElementById("emFieldReq").checked,uniq=document.getElementById("emFieldUniq").checked;
+      const title=titleEl.value.trim(),name=(nameEl.value.trim()||title.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")),type=document.getElementById("emFieldType").value,def=document.getElementById("emFieldDefault").value.trim();
       if(!name){toast("Enter Display Title / API Key");titleEl.focus();return}
       const list=sourceCatalog[e.sourceObject]||(sourceCatalog[e.sourceObject]=[]);
       const dispTitle=title||humanizeFieldKey(name);
       if(emEditIdx!==null&&list[emEditIdx]){
         const f=list[emEditIdx];
         if(f.std!==false){
-          Object.assign(f,{def,min,max,regex,req,uniq});
+          f.def=def;
         }else{
-          Object.assign(f,{title:dispTitle,type,def,min,max,regex,req,uniq});
+          Object.assign(f,{title:dispTitle,type,def});
           const mp=e.properties.find(p=>p.field===f.name);
           if(mp){mp.type=type;if(!mp.name)mp.name=dispTitle;}
         }
+        syncRulesToFieldProps(f,emDraftRules);
         recordAudit(`Updated validations for ${e.sourceObject}.${f.name}`);
         resetEmForm();renderEntityManagerTable();render();
         toast(`Updated ${f.title||humanizeFieldKey(f.name)}`);
         return;
       }
       if(list.some(f=>f.name===name)){toast("Field already exists");return}
-      list.push({title:dispTitle,name,type,def,min,max,regex,req,uniq,std:false});
+      const nf={title:dispTitle,name,type,def,std:false};
+      syncRulesToFieldProps(nf,emDraftRules);
+      list.push(nf);
       if(!e.properties.some(p=>p.field===name)){
         e.properties.push({id:slug(name).replace(/-/g,"")||`prop${Date.now()}`,name:dispTitle,field:name,sourceType:"kh_field",type,status:"Draft",identifier:false,pii:false,definition:`${dispTitle} field.`,aliases:[]});
       }
@@ -583,12 +630,19 @@
       toast(`Added ${dispTitle} (${type}) to ${e.sourceObject}`);
     });
     document.getElementById("emFieldsBody").addEventListener("click",ev=>{
+      const mb=ev.target.closest("[data-em-menu]");
+      if(mb){
+        const idx=Number(mb.dataset.emMenu);
+        emOpenMenuIdx=(emOpenMenuIdx===idx?null:idx);
+        renderEntityManagerTable();
+        return;
+      }
       const eb=ev.target.closest("[data-em-edit]");
       if(eb){
         const e=selectedEntityObj(),idx=Number(eb.dataset.emEdit),f=sourceCatalog[e.sourceObject][idx];
         if(!f)return;
         const isStd=f.std!==false;
-        emEditIdx=idx;
+        emEditIdx=idx;emOpenMenuIdx=null;
         document.getElementById("emFormHeading").textContent=isStd?`Edit Validations 🔒 · ${f.name}`:`Edit Field · ${f.name}`;
         document.getElementById("emCancelEditBtn").style.display="inline-flex";
         document.getElementById("emAddFieldBtn").textContent="Save Field";
@@ -597,12 +651,9 @@
         const tpe=document.getElementById("emFieldType");tpe.value=f.type||"string";tpe.disabled=isStd;
         syncEmDefaultField();
         document.getElementById("emFieldDefault").value=f.def||"";
-        document.getElementById("emFieldMin").value=f.min||"";
-        document.getElementById("emFieldMax").value=f.max||"";
-        document.getElementById("emFieldRegex").value=f.regex||"";
-        document.getElementById("emFieldReq").checked=Boolean(f.req);
-        document.getElementById("emFieldUniq").checked=Boolean(f.uniq);
-        document.getElementById("emValDetails").open=true;
+        emDraftRules=rulesFromField(f);
+        renderEmRules();
+        renderEntityManagerTable();
         return;
       }
       const b=ev.target.closest("[data-em-del]");if(!b)return;
@@ -610,6 +661,7 @@
       if(!f||f.std!==false)return;
       const usedInFormula=e.properties.some(p=>p.sourceType==="derived_formula"&&(p.derivedFormula||"").includes(f.name));
       if(usedInFormula){toast(`Cannot delete ${f.name}: referenced by a derived formula`);return}
+      emOpenMenuIdx=null;
       sourceCatalog[e.sourceObject].splice(idx,1);
       recordAudit(`Removed custom entity field ${e.sourceObject}.${f.name}`);
       renderEntityManagerTable();renderTab();bindInspector();
