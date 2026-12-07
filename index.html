@@ -606,20 +606,32 @@
       renderEmRules();
     });
     document.getElementById("emJunoRegexBtn")?.addEventListener("click",()=>{
-      const q=(document.getElementById("emJunoRegexPrompt")?.value||"").toLowerCase();
-      if(!q)return;
-      if(q.includes("req")||q.includes("mandatory"))emDraftRules.push({type:"required",val:""});
-      if(q.includes("uniq"))emDraftRules.push({type:"unique",val:""});
-      if(q.includes("email"))emDraftRules.push({type:"email",val:""});
-      else if(q.includes("uuid"))emDraftRules.push({type:"uuid",val:""});
-      else if(q.includes("lon")||q.includes("loan"))emDraftRules.push({type:"regex",val:"^LON-[0-9]{3,6}$"});
-      else if(q.includes("phone"))emDraftRules.push({type:"regex",val:"^\\+?[1-9]\\d{9,14}$"});
-      else if(q.includes("ssn"))emDraftRules.push({type:"regex",val:"^\\d{3}-\\d{2}-\\d{4}$"});
-      const nums=q.match(/\d+(\.\d+)?/g);
-      if(nums&&nums.length>=2&&(q.includes("to")||q.includes("between")||q.includes("-"))){
-        emDraftRules.push({type:"min",val:nums[0]},{type:"max",val:nums[1]});
-      }else if(q.includes(">= 0")||q.includes("positive")){
-        emDraftRules.push({type:"min",val:"0"});
+      const raw=(document.getElementById("emJunoRegexPrompt")?.value||"").trim();
+      if(!raw)return;
+      const q=raw.toLowerCase().replace(/,/g,"");
+      const ft=document.getElementById("emFieldType")?.value||"string";
+      const allowed=new Set(allowedRuleTypesFor(ft).map(x=>x[0]));
+      const addRule=(type,val="")=>{if(allowed.has(type))emDraftRules.push({type,val:String(val)});};
+      if(q.includes("req")||q.includes("mandatory"))addRule("required");
+      if(q.includes("uniq"))addRule(allowed.has("uniqueItems")?"uniqueItems":"unique");
+      if(q.includes("email"))addRule("email");
+      if(q.includes("url"))addRule("url");
+      if(q.includes("uuid"))addRule("uuid");
+      if(q.includes("lon")||q.includes("loan"))addRule("regex","^LON-[0-9]{3,6}$");
+      if(q.includes("phone"))addRule("regex","^\\+?[1-9]\\d{9,14}$");
+      if(q.includes("ssn"))addRule("regex","^\\d{3}-\\d{2}-\\d{4}$");
+      const mMin=q.match(/(?:minimum|min|at least|>=)\s*(\d+(?:\.\d+)?)/);
+      const mMax=q.match(/(?:not exceed|at most|maximum|max|<=)\s*(\d+(?:\.\d+)?)/);
+      const mGt=q.match(/(?:greater than|more than|above|>)\s*(\d+(?:\.\d+)?)/);
+      const mLt=q.match(/(?:less than|below|under|<)\s*(\d+(?:\.\d+)?)/);
+      if(mMin)addRule(allowed.has("minLen")?"minLen":"min",mMin[1]);
+      if(mMax)addRule(allowed.has("maxLen")?"maxLen":"max",mMax[1]);
+      if(mGt)addRule("gt",mGt[1]);
+      if(mLt)addRule("lt",mLt[1]);
+      if(!mMin&&!mMax&&!mGt&&!mLt){
+        const rng=q.match(/(\d+(?:\.\d+)?)\s*(?:to|and|-)\s*(\d+(?:\.\d+)?)/);
+        if(rng){addRule(allowed.has("minLen")?"minLen":"min",rng[1]);addRule(allowed.has("maxLen")?"maxLen":"max",rng[2]);}
+        else if(q.includes("positive"))addRule("gt","0");
       }
       renderEmRules();
       toast("Juno added validation rule(s)");
