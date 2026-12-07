@@ -17,6 +17,7 @@
     @media(max-width:1120px){.shell{grid-template-columns:190px minmax(430px,1fr)}.inspector{grid-column:2;border-left:0;border-top:1px solid var(--line)}.sidebar{grid-row:1 / span 2}.node.loan{left:5%}.node.borrower{right:5%}.line{left:calc(5% + 202px);right:calc(5% + 202px)}}
     @media(max-width:760px){.top{padding:0 12px}.topright .topchip:first-child{display:none}.shell{display:block}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:9px;display:block}.eyebrow{display:none}.catalog-select{margin:0 8px 6px}.nav{white-space:nowrap;padding:8px}main{padding:16px 10px}.pagehead{display:block}.actions{margin-top:12px}.summary{flex-wrap:wrap}.summary .right{margin-left:0;width:100%}.graph{height:380px}.graph-stage{inset:10px 0 30px}.graph-node{width:auto;min-width:120px;max-width:none;white-space:nowrap;padding:8px 10px}.graph-node .node-title{font-size:11px}.edge-label{max-width:36%;font-size:9px;padding:5px}.inspector{padding:16px 13px}.pagehead h1{font-size:20px}}
     .fm-acc-sum::-webkit-details-marker{display:none}.acc-arrow{display:inline-block;font-size:10px;color:#6c7890;transition:transform .15s ease}details[open]>summary .acc-arrow{transform:rotate(90deg)}
+    input:disabled,select:disabled,textarea:disabled{background:#f1f4f9!important;color:#78849b!important;cursor:not-allowed;border-color:#e2e6ef!important}
   </style>
 </head>
 <body>
@@ -66,6 +67,7 @@
               <option value="decimal">Decimal (decimal)</option>
               <option value="enum">Enum (enum)</option>
               <option value="boolean">Boolean (boolean)</option>
+              <option value="array<string>">List / Array (array&lt;string&gt;)</option>
               <option value="date">Date (date)</option>
               <option value="datetime">DateTime (datetime)</option>
             </select>
