@@ -1083,7 +1083,21 @@
     document.getElementById("runTestAgentBtn").addEventListener("click",runAgentPreview);
     document.getElementById("testPromptInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runAgentPreview();}});
     document.getElementById("closeTestModal").addEventListener("click",()=>document.getElementById("testModal").classList.remove("show"));document.getElementById("closeTestBottomBtn").addEventListener("click",()=>document.getElementById("testModal").classList.remove("show"));
-    let genMode="doc", genProposals=[], genBucket="matched";
+    let genMode="doc", genProposals=[], genBucket="matched", genNewGroup="all";
+    const renderGenItemRow=(g,i)=>{
+      const jumpAttrs=`data-jump-entity="${esc(g.jumpEntity||"loan")}" data-jump-tab="${esc(g.jumpTab||"properties")}" data-jump-prop="${esc(g.jumpProp||"")}" data-jump-note="${esc(g.jumpNote||"")}"`;
+      return `<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:#fff;">
+        <input type="checkbox" data-gp-idx="${i}" ${g.checked?"checked":""} style="width:auto;margin-top:3px;cursor:pointer;">
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div><b>${esc(g.title)}</b> <span class="pill ${g.badgeCls}" style="margin-left:6px;">${esc(g.badge)}</span></div>
+            <button type="button" class="btn small ghost" ${jumpAttrs} style="color:var(--blue);white-space:nowrap;">View in Studio ↗</button>
+          </div>
+          <div class="tiny" style="margin-top:2px;">${esc(g.desc)}</div>
+          <div class="tiny" style="margin-top:3px;color:#3b4d71;"><b>Source:</b> ${esc(g.why)}</div>
+        </div>
+      </div>`;
+    };
     function renderGenProposals(){
       const counts={
         matched:genProposals.filter(x=>x.bucket==="matched").length,
@@ -1099,36 +1113,54 @@
           ["conflict",`Conflicts (${counts.conflict})`,unresolved?"orange":"green"]
         ].map(([k,lbl,cls])=>`<button type="button" class="btn small ${genBucket===k?"primary":""}" data-gen-bucket="${k}">${esc(lbl)}</button>`).join("");
       }
-      const list=genProposals.map((g,i)=>({g,i})).filter(x=>x.g.bucket===genBucket);
-      document.getElementById("genProposalsList").innerHTML=list.map(({g,i})=>{
-        if(g.bucket==="conflict"){
-          return `<div style="border:1px solid ${g.resolution?"#cfe8d5":"#f5c2c0"};background:${g.resolution?"#f6fbf8":"#fff8f8"};border-radius:8px;padding:10px;margin-bottom:8px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b>${esc(g.title)}</b><span class="pill ${g.resolution?"green":"orange"}">${g.resolution?`Resolved: ${esc(g.resolution)}`:"Conflict"}</span></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;margin-bottom:8px;">
-              <div style="background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px;"><b>Current:</b> ${esc(g.currentVal)}</div>
-              <div style="background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px;"><b>Incoming:</b> ${esc(g.incomingVal)}</div>
-            </div>
-            <div class="tiny" style="margin-bottom:8px;color:#3b4d71;"><b>Source:</b> ${esc(g.why)}</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-              <button type="button" class="btn small ${g.resolution==="Keep Existing"?"primary":""}" data-conflict-res="${i}" data-res="Keep Existing">Keep Existing</button>
-              <button type="button" class="btn small ${g.resolution==="Replace"?"primary":""}" data-conflict-res="${i}" data-res="Replace">Replace</button>
-              <button type="button" class="btn small ${g.resolution==="Keep Both"?"primary":""}" data-conflict-res="${i}" data-res="Keep Both">Keep Both (Overlay)</button>
-              <button type="button" class="btn small ghost" data-jump-entity="loan" data-jump-prop="dti" style="margin-left:auto;color:var(--blue);">View in Studio ↗</button>
-            </div>
-          </div>`;
-        }
-        return `<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:#fff;">
-          <input type="checkbox" data-gp-idx="${i}" ${g.checked?"checked":""} style="width:auto;margin-top:3px;cursor:pointer;">
-          <div style="flex:1;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <div><b>${esc(g.title)}</b> <span class="pill ${g.badgeCls}" style="margin-left:6px;">${esc(g.badge)}</span></div>
-              ${g.bucket==="matched"?`<button type="button" class="btn small ghost" data-jump-entity="loan" data-jump-prop="dti" style="color:var(--blue);white-space:nowrap;">View in Studio ↗</button>`:""}
-            </div>
-            <div class="tiny" style="margin-top:2px;">${esc(g.desc)}</div>
-            <div class="tiny" style="margin-top:3px;color:#3b4d71;"><b>Source:</b> ${esc(g.why)}</div>
-          </div>
+      const indexed=genProposals.map((g,i)=>({g,i})).filter(x=>x.g.bucket===genBucket);
+      const listEl=document.getElementById("genProposalsList");
+      if(genBucket==="new"){
+        const groups=[["entity","Entities"],["property","Properties"],["relation","Relations"]];
+        const gCounts={
+          all:indexed.length,
+          entity:indexed.filter(x=>x.g.kind==="entity").length,
+          property:indexed.filter(x=>x.g.kind==="property").length,
+          relation:indexed.filter(x=>x.g.kind==="relation").length
+        };
+        const filterBar=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding:6px 8px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;align-items:center;">
+          <span class="tiny" style="font-weight:700;color:var(--muted);margin-right:2px;">Group:</span>
+          ${[["all",`All (${gCounts.all})`],["entity",`Entities (${gCounts.entity})`],["property",`Properties (${gCounts.property})`],["relation",`Relations (${gCounts.relation})`]].map(([gk,gl])=>`<button type="button" class="btn small ${genNewGroup===gk?"primary":""}" data-gen-new-group="${gk}" style="padding:3px 9px;font-size:11px;">${esc(gl)}</button>`).join("")}
         </div>`;
-      }).join("");
+        const sections=groups
+          .filter(([gk])=>genNewGroup==="all"||genNewGroup===gk)
+          .map(([gk,gl])=>{
+            const items=indexed.filter(x=>x.g.kind===gk);
+            if(!items.length)return "";
+            return `<div style="margin-bottom:10px;">
+              <div class="tiny" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#475569;margin:4px 0 6px;display:flex;align-items:center;gap:6px;">
+                <span>${esc(gl)}</span><span class="pill" style="font-size:10px;">${items.length}</span>
+              </div>
+              ${items.map(({g,i})=>renderGenItemRow(g,i)).join("")}
+            </div>`;
+          }).join("");
+        listEl.innerHTML=filterBar+(sections||`<div class="tiny" style="padding:12px;color:var(--muted);">No recommendations in this group.</div>`);
+      }else{
+        listEl.innerHTML=indexed.map(({g,i})=>{
+          if(g.bucket==="conflict"){
+            return `<div style="border:1px solid ${g.resolution?"#cfe8d5":"#f5c2c0"};background:${g.resolution?"#f6fbf8":"#fff8f8"};border-radius:8px;padding:10px;margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b>${esc(g.title)}</b><span class="pill ${g.resolution?"green":"orange"}">${g.resolution?`Resolved: ${esc(g.resolution)}`:"Conflict"}</span></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;margin-bottom:8px;">
+                <div style="background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px;"><b>Current:</b> ${esc(g.currentVal)}</div>
+                <div style="background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px;"><b>Incoming:</b> ${esc(g.incomingVal)}</div>
+              </div>
+              <div class="tiny" style="margin-bottom:8px;color:#3b4d71;"><b>Source:</b> ${esc(g.why)}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="btn small ${g.resolution==="Keep Existing"?"primary":""}" data-conflict-res="${i}" data-res="Keep Existing">Keep Existing</button>
+                <button type="button" class="btn small ${g.resolution==="Replace"?"primary":""}" data-conflict-res="${i}" data-res="Replace">Replace</button>
+                <button type="button" class="btn small ${g.resolution==="Keep Both"?"primary":""}" data-conflict-res="${i}" data-res="Keep Both">Keep Both (Overlay)</button>
+                <button type="button" class="btn small ghost" data-jump-entity="loan" data-jump-tab="properties" data-jump-prop="dti" style="margin-left:auto;color:var(--blue);">View in Studio ↗</button>
+              </div>
+            </div>`;
+          }
+          return renderGenItemRow(g,i);
+        }).join("");
+      }
       const hint=document.getElementById("genConflictHint"),applyBtn=document.getElementById("applyGenBtn");
       if(hint)hint.textContent=unresolved?`${unresolved} conflict(s) require resolution before Apply`:"Ready to apply to Draft";
       if(applyBtn)applyBtn.disabled=unresolved>0;
@@ -1162,15 +1194,16 @@
       const fileCount=document.getElementById("genFileInput")?.files?.length||1;
       const srcLabel=genMode==="db"?(document.getElementById("genHubSelect")?.value||"Integration Hub"):(fileCount>1?`${fileCount} PDFs`:"Acra_NonQM_Servicing_Guidelines.pdf");
       genProposals=[
-        {id:"gp_match_dti",bucket:"matched",checked:true,badge:"Matched · Alias",badgeCls:"green",title:"Loan.dti (Matched: Debt-to-Income)",desc:"Aligns to existing Loan.dti; adds alias 'Back-End DTI'.",why:`${srcLabel} §1: "Calculate Back-End DTI across all obligors."`},
-        {id:"gp_ent",bucket:"new",checked:true,badge:"New Entity",badgeCls:"blue",title:"Create HardshipPlan",desc:"Servicing workout entity bound to KH HardshipPlan.",why:`${srcLabel} §3: Tracks forbearance & modification plans per loan.`},
-        {id:"gp_prop_flood",bucket:"new",checked:true,badge:"New Property",badgeCls:"green",title:"Loan.flood_zone_risk (string)",desc:"FEMA flood hazard designation.",why:`${srcLabel} §1: "Verify FEMA Flood Zone designation on collateral."`},
-        {id:"gp_prop_dscr",bucket:"new",checked:true,badge:"Derived Formula",badgeCls:"blue",title:"Loan.dscr_ratio (decimal)",desc:"Loan.rental_income / Loan.monthly_pitia",why:`${srcLabel} §2: Defines DSCR = Gross Rental Income / Monthly PITIA.`},
-        {id:"gp_rel",bucket:"new",checked:true,badge:"1:N Link",badgeCls:"blue",title:"Loan → hasHardshipPlan → HardshipPlan",desc:"Join: HardshipPlan.loan_id = Loan.loan_id",why:`${srcLabel} §3: One loan can have multiple workout plans.`},
-        {id:"gp_em_rent",bucket:"new",checked:true,badge:"Entity Field",badgeCls:"blue",title:"Add Loan.rental_income & Loan.monthly_pitia",desc:"Creates missing decimal fields in Loan Entity Manager.",why:`Required inputs for Loan.dscr_ratio formula.`},
-        {id:"gp_conf_dscr",bucket:"conflict",checked:true,resolution:"",title:"Loan.dscr_ratio formula mismatch",currentVal:"NOI / Total Debt Service (Commercial)",incomingVal:"Loan.rental_income / Loan.monthly_pitia (Acra Non-QM)",why:`${srcLabel} §2 vs. Base Definition`}
+        {id:"gp_match_dti",bucket:"matched",kind:"property",checked:true,badge:"Matched · Alias",badgeCls:"green",title:"Loan.dti (Matched: Debt-to-Income)",desc:"Aligns to existing Loan.dti; adds alias 'Back-End DTI'.",why:`${srcLabel} §1: "Calculate Back-End DTI across all obligors."`,jumpEntity:"loan",jumpTab:"properties",jumpProp:"dti"},
+        {id:"gp_ent",bucket:"new",kind:"entity",checked:true,badge:"New Entity",badgeCls:"blue",title:"Create HardshipPlan",desc:"Servicing workout entity bound to KH HardshipPlan.",why:`${srcLabel} §3: Tracks forbearance & modification plans per loan.`,jumpEntity:"loan",jumpTab:"relationships",jumpNote:"HardshipPlan will be created on Apply — viewing anchor entity Loan"},
+        {id:"gp_prop_flood",bucket:"new",kind:"property",checked:true,badge:"New Property",badgeCls:"green",title:"Loan.flood_zone_risk (string)",desc:"FEMA flood hazard designation.",why:`${srcLabel} §1: "Verify FEMA Flood Zone designation on collateral."`,jumpEntity:"loan",jumpTab:"properties",jumpNote:"Viewing Loan Properties where flood_zone_risk will be added"},
+        {id:"gp_prop_dscr",bucket:"new",kind:"property",checked:true,badge:"Derived Formula",badgeCls:"blue",title:"Loan.dscr_ratio (decimal)",desc:"Loan.rental_income / Loan.monthly_pitia",why:`${srcLabel} §2: Defines DSCR = Gross Rental Income / Monthly PITIA.`,jumpEntity:"loan",jumpTab:"properties",jumpNote:"Viewing Loan Properties where dscr_ratio will be added"},
+        {id:"gp_rel",bucket:"new",kind:"relation",checked:true,badge:"1:N Link",badgeCls:"blue",title:"Loan → hasHardshipPlan → HardshipPlan",desc:"Join: HardshipPlan.loan_id = Loan.loan_id",why:`${srcLabel} §3: One loan can have multiple workout plans.`,jumpEntity:"loan",jumpTab:"relationships",jumpNote:"Viewing Loan Relationships where hasHardshipPlan will be added"},
+        {id:"gp_em_rent",bucket:"new",kind:"property",checked:true,badge:"Entity Field",badgeCls:"blue",title:"Add Loan.rental_income & Loan.monthly_pitia",desc:"Creates missing decimal fields in Loan Entity Manager.",why:`Required inputs for Loan.dscr_ratio formula.`,jumpEntity:"loan",jumpTab:"properties",jumpNote:"Viewing Loan Properties (fields added in Loan Entity Manager on Apply)"},
+        {id:"gp_conf_dscr",bucket:"conflict",kind:"property",checked:true,resolution:"",title:"Loan.dscr_ratio formula mismatch",currentVal:"NOI / Total Debt Service (Commercial)",incomingVal:"Loan.rental_income / Loan.monthly_pitia (Acra Non-QM)",why:`${srcLabel} §2 vs. Base Definition`,jumpEntity:"loan",jumpTab:"properties",jumpProp:"dti"}
       ];
       genBucket="conflict";
+      genNewGroup="all";
       renderGenProposals();
       document.getElementById("genPreviewBox").style.display="block";
       document.getElementById("genStatusText").textContent=`Extracted from ${srcLabel} · 1 conflict flagged`;
@@ -1181,15 +1214,18 @@
       if(idx!==undefined)genProposals[Number(idx)].checked=ev.target.checked;
     });
     document.getElementById("genProposalsList").addEventListener("click",ev=>{
+      const gb=ev.target.closest("[data-gen-new-group]");
+      if(gb){genNewGroup=gb.dataset.genNewGroup;renderGenProposals();return;}
       const jb=ev.target.closest("[data-jump-entity]");
       if(jb){
         selectedEntity=jb.dataset.jumpEntity;
         selectedProperty=jb.dataset.jumpProp||null;
         selectedRelationship=null;
-        activeTab="properties";
+        activeTab=jb.dataset.jumpTab||"properties";
         document.getElementById("genModal").classList.remove("show");
         const bi=document.getElementById("backToImportBtn");if(bi)bi.style.display="inline-flex";
         render();
+        if(jb.dataset.jumpNote)toast(jb.dataset.jumpNote);
         return;
       }
       const cb=ev.target.closest("[data-conflict-res]");
