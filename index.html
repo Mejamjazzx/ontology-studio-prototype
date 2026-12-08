@@ -330,8 +330,11 @@
         const rels=[...model.relationships.filter(r=>r.from===cur||r.to===cur).map(r=>({r,vId:cur,inh:false})),...(curEnt?inheritedRelations(curEnt).map(({r,fromEntity})=>({r,vId:fromEntity.id,inh:true})):[])];
         rels.forEach(({r,vId})=>{
           const vr=viewRelation(r,vId);
-          if(!seenRel.has(r.id)){seenRel.add(r.id);shownRels.push({vr,hop:d+1,fromId:cur});}
-          if(vr.to&&!hopMap.has(vr.to.id)){hopMap.set(vr.to.id,d+1);q.push(vr.to.id);}
+          if(!seenRel.has(r.id)){
+            seenRel.add(r.id);
+            shownRels.push({vr,hop:d+1,fromId:cur});
+            if(vr.to&&!hopMap.has(vr.to.id)){hopMap.set(vr.to.id,d+1);q.push(vr.to.id);}
+          }
         });
       }
       if(!shownRels.length){
