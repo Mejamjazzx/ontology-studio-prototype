@@ -46,7 +46,22 @@
   <div class="modalback" id="jsonModal" style="z-index:35;" role="dialog" aria-modal="true" aria-labelledby="jsonTitle"><div class="modal"><div class="modalhead"><h2 id="jsonTitle">Ontology definition · JSON</h2><div style="display:flex;gap:6px;align-items:center;"><button type="button" class="btn small" id="copyJsonBtn">Copy</button><button type="button" class="btn small" id="downloadJsonBtn" title="Downloads the currently displayed JSON spec">⬇ Download Spec (.json)</button><button id="closeJson" aria-label="Close">×</button></div></div><p class="tiny">Downloads the current catalog spec (or selected version snapshot). KH object schema is referenced by bindings; it is not replaced by this ontology metadata.</p><pre class="json" id="jsonContent"></pre></div></div>
   <div class="modalback" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle"><div class="modal"><div class="modalhead"><h2 id="historyTitle">Version and change history</h2><div style="display:flex;gap:6px;align-items:center;"><button type="button" class="btn small" id="downloadHistoryBtn" title="Downloads all published versions, draft checkpoints, and the full audit log">⬇ Export Full History (.json)</button><button id="closeHistory" aria-label="Close">×</button></div></div><div id="historyContent"></div><p class="below">Prototype history is stored in this browser. Export includes all versions, drafts, and audit log entries.</p></div></div>
   <div class="modalback" id="catalogModal" role="dialog" aria-modal="true" aria-labelledby="catalogModalTitle"><form class="modal" id="catalogForm"><div class="modalhead"><h2 id="catalogModalTitle">Create ontology catalog</h2><button type="button" id="closeCatalog" aria-label="Close">×</button></div><div class="formgroup"><label for="newCatalogName">Catalog name</label><input id="newCatalogName" required placeholder="e.g. Equipment Finance"></div><div class="formgroup"><label for="newCatalogStarter">Base foundation</label><select id="newCatalogStarter"><option value="dd-core">Financial Core (dd-core · Loan, Borrower)</option><option value="jz-base">Universal Base (jz-base · Person, Org, Document)</option><option value="blank">Blank catalog</option></select></div><div class="formgroup"><label for="newCatalogDescription">Description</label><textarea id="newCatalogDescription" placeholder="What business area does this catalog describe?"></textarea></div><div class="actions" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn" id="cancelCatalog">Cancel</button><button type="submit" class="btn primary">Create catalog</button></div></form></div>
-  <div class="modalback" id="objectModal" role="dialog" aria-modal="true" aria-labelledby="objectModalTitle"><form class="modal" id="objectForm"><div class="modalhead"><h2 id="objectModalTitle">Add Entity</h2><button type="button" id="closeObject" aria-label="Close">×</button></div><div class="formgroup"><label for="newObjectSource">Source table (Knowledge Hub)</label><select id="newObjectSource" required></select></div><div class="formgroup"><label for="newObjectName">Display name (optional)</label><input id="newObjectName" placeholder="Defaults to source table name (e.g. Co-Borrower)"></div><div class="formgroup"><label for="newObjectParent">Subtype of (optional · inherits fields)</label><select id="newObjectParent"></select><div class="tiny" style="margin-top:4px;color:var(--muted);">Only for subtypes (e.g., HELOC under Loan). Use Relationships to link peer entities.</div></div><div class="actions" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn" id="cancelObject">Cancel</button><button type="submit" class="btn primary">Add Entity</button></div></form></div>
+  <div class="modalback" id="objectModal" role="dialog" aria-modal="true" aria-labelledby="objectModalTitle"><form class="modal" id="objectForm"><div class="modalhead"><h2 id="objectModalTitle">Add Entity</h2><button type="button" id="closeObject" aria-label="Close">×</button></div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button type="button" class="btn small primary" id="objModeKhBtn">From Knowledge Hub</button>
+      <button type="button" class="btn small" id="objModeNewBtn">Create New</button>
+    </div>
+    <div id="objKhPane">
+      <div class="formgroup"><label for="khTableSearch">Select Knowledge Hub table</label><input id="khTableSearch" placeholder="Search tables (e.g. Collateral, Business)..." style="margin-bottom:6px;"><div id="khTableList" style="max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:7px;background:#fff;"></div></div>
+      <div class="formgroup"><label for="newObjectName">Display name (optional)</label><input id="newObjectName" placeholder="Defaults to selected table name"></div>
+    </div>
+    <div id="objNewPane" style="display:none;">
+      <div class="formgroup"><label for="newCustomEntityName">New entity name</label><input id="newCustomEntityName" placeholder="e.g. EscrowAccount or HELOC"></div>
+      <div class="formgroup"><label for="newCustomEntityDesc">Description (optional)</label><input id="newCustomEntityDesc" placeholder="What does this entity represent?"></div>
+    </div>
+    <div class="formgroup"><label for="newObjectParent">Subtype of (optional · inherits fields)</label><select id="newObjectParent"></select><div class="tiny" style="margin-top:4px;color:var(--muted);">Only for subtypes (e.g., HELOC under Loan). Use Relationships to link peer entities.</div></div>
+    <div class="actions" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn" id="cancelObject">Cancel</button><button type="submit" class="btn primary" id="submitObjectBtn">Add Entity</button></div>
+  </form></div>
   <div class="modalback" id="relationModal" role="dialog" aria-modal="true" aria-labelledby="relationTitle"><form class="modal" id="relationForm"><div class="modalhead"><h2 id="relationTitle">Add relationship</h2><button type="button" id="closeRelation" aria-label="Close">×</button></div><p class="tiny">Choose the two entity types, give the link a business verb, and bind it to Knowledge Hub keys.</p><div class="formgroup"><label for="newRelName">Relationship verb (from → to)</label><input id="newRelName" required value="hasBorrower" placeholder="e.g. hasBorrower"></div><div class="formgroup"><label for="newRelInverse">Inverse label (to → from)</label><input id="newRelInverse" required value="isBorrowerOn" placeholder="e.g. isBorrowerOn"></div><div class="formgroup"><label for="newRelDescription">Business meaning</label><textarea id="newRelDescription" required>A loan can have one or more borrowers.</textarea></div><div class="formgroup"><label for="newRelFrom">From entity</label><select id="newRelFrom"></select></div><div class="formgroup"><label for="newRelTo">To entity</label><select id="newRelTo"></select></div><div class="formgroup"><label for="newRelCardinality">Cardinality</label><select id="newRelCardinality"><option>one-to-one</option><option>one-to-many</option><option>many-to-one</option><option selected>many-to-many</option></select></div><div class="formgroup"><label for="newRelFromField">From field (on source entity)</label><input id="newRelFromField" required value="loan_id"></div><div class="formgroup"><label for="newRelToField">To field (on target entity)</label><input id="newRelToField" required value="borrower_id"></div><div class="actions" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn" id="cancelRelation">Cancel</button><button type="submit" class="btn primary">Create relationship</button></div></form></div>
   
   <div class="modalback" id="entityManagerModal" role="dialog" aria-modal="true" aria-labelledby="emTitle">
@@ -554,11 +569,43 @@
     function addProperty(){const e=selectedEntityObj(),id=`property${Date.now().toString().slice(-4)}`;e.properties.push({id,name:"New property",field:"",type:"string",identifier:false,definition:"Describe what this property means.",aliases:[]});recordAudit(`Added property New property to ${e.name}`);selectedProperty=id;selectedRelationship=null;activeTab="properties";render();document.getElementById("f-name")?.focus()}
     function openCatalogDialog(){document.getElementById("catalogForm").reset();document.getElementById("catalogModal").classList.add("show");document.getElementById("newCatalogName").focus()}
     function createCatalog(event){event.preventDefault();if(dirty)saveModels();const name=document.getElementById("newCatalogName").value.trim(),starter=document.getElementById("newCatalogStarter")?.value||"blank";if(!name)return;let id=slug(name)||"catalog",n=2;while(catalogModels[id])id=`${slug(name)}-${n++}`;const seedEntities=starter==="dd-core"?[{id:"loan",name:"Loan",layer:"Core",parentEntity:"dd-core:Loan",description:"Core financing facility.",aliases:[],sourceObject:"Loan",properties:[{id:"loanId",status:"Approved",name:"Loan ID",field:"loan_id",type:"string",identifier:true,definition:"Primary loan identifier."}]},{id:"borrower",name:"Borrower",layer:"Core",parentEntity:"dd-core:Borrower",description:"Primary obligor.",aliases:[],sourceObject:"Borrower",properties:[{id:"borrowerId",status:"Approved",name:"Borrower ID",field:"borrower_id",type:"string",identifier:true,definition:"Primary borrower identifier."}]}]:starter==="jz-base"?[{id:"person",name:"Person",layer:"Base",parentEntity:"jz-base:Person",description:"Universal person record.",aliases:[],sourceObject:"Borrower",properties:[{id:"fullName",status:"Approved",name:"Full name",field:"full_name",type:"string",pii:true,definition:"Legal name."}]}]:[];catalogModels[id]={name,description:document.getElementById("newCatalogDescription").value.trim()||`Ontology catalog for ${name}.`,context:id,version:"Unpublished",publishedVersion:"Unpublished",draftRevision:0,auditLog:[],draftHistory:[],versionHistory:[],entityTypes:seedEntities,relationships:[]};normalizeCatalog(catalogModels[id]);catalogId=id;model=catalogModels[id];selectedEntity=model.entityTypes[0]?.id||null;selectedProperty=model.entityTypes[0]?.properties[0]?.id||null;selectedRelationship=null;activeTab="properties";document.getElementById("catalogModal").classList.remove("show");recordAudit(`Created catalog ${name} (${starter})`);render();toast(`Catalog “${name}” created.`)}
+    let objMode="kh", selectedKhTable="";
+    function renderKhTableList(){
+      const listEl=document.getElementById("khTableList");if(!listEl)return;
+      const q=(document.getElementById("khTableSearch")?.value||"").trim().toLowerCase();
+      const bound=new Set(model.entityTypes.map(e=>e.sourceObject));
+      const tables=Object.keys(sourceCatalog).filter(t=>!t.startsWith("LoanBorrower")&&!t.startsWith("LoanCollateral")&&(!q||t.toLowerCase().includes(q))).sort((a,b)=>(bound.has(a)?1:0)-(bound.has(b)?1:0));
+      if(!selectedKhTable||!tables.includes(selectedKhTable))selectedKhTable=tables.find(t=>!bound.has(t))||tables[0]||"";
+      listEl.innerHTML=tables.length?tables.map(t=>{
+        const isBound=bound.has(t),isSel=selectedKhTable===t;
+        return `<div data-kh-pick="${esc(t)}" style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer;background:${isSel?"#eef3ff":"#fff"};font-size:12px;">
+          <span><b>${esc(t)}</b> <span class="tiny" style="color:var(--muted);">(${(sourceCatalog[t]||[]).length} fields)</span></span>
+          <span class="pill ${isBound?"":"green"}" style="font-size:10px;">${isBound?"Already in catalog":"Unbound"}</span>
+        </div>`;
+      }).join(""):`<div class="tiny" style="padding:10px;color:var(--muted);">No matching Knowledge Hub tables.</div>`;
+    }
+    function setObjMode(m){
+      objMode=m;
+      document.getElementById("objModeKhBtn")?.classList.toggle("primary",m==="kh");
+      document.getElementById("objModeNewBtn")?.classList.toggle("primary",m==="new");
+      document.getElementById("objKhPane").style.display=m==="kh"?"block":"none";
+      document.getElementById("objNewPane").style.display=m==="new"?"block":"none";
+    }
+    document.getElementById("objModeKhBtn")?.addEventListener("click",()=>setObjMode("kh"));
+    document.getElementById("objModeNewBtn")?.addEventListener("click",()=>setObjMode("new"));
+    document.getElementById("khTableSearch")?.addEventListener("input",renderKhTableList);
+    document.getElementById("khTableList")?.addEventListener("click",ev=>{
+      const row=ev.target.closest("[data-kh-pick]");if(!row)return;
+      selectedKhTable=row.dataset.khPick;renderKhTableList();
+    });
     function openObjectDialog(){
-      const select=document.getElementById("newObjectSource"),used=new Set(model.entityTypes.map(e=>e.sourceObject));
-      const avail=["Loan","Borrower","Business","Collateral"].filter(name=>!used.has(name));
-      select.innerHTML=(avail.length?avail:["Loan","Borrower","Business","Collateral"]).map(name=>`<option value="${esc(name)}">${esc(name)}${used.has(name)?" (shared KH source)":""}</option>`).join("");
-      document.getElementById("newObjectName").value="";
+      setObjMode("kh");
+      selectedKhTable="";
+      if(document.getElementById("khTableSearch"))document.getElementById("khTableSearch").value="";
+      if(document.getElementById("newObjectName"))document.getElementById("newObjectName").value="";
+      if(document.getElementById("newCustomEntityName"))document.getElementById("newCustomEntityName").value="";
+      if(document.getElementById("newCustomEntityDesc"))document.getElementById("newCustomEntityDesc").value="";
+      renderKhTableList();
       const ps=document.getElementById("newObjectParent");
       if(ps){
         const validParents=model.entityTypes.filter(x=>entityDepth(x.id)<3);
@@ -568,22 +615,33 @@
     }
     function createObject(event){
       event.preventDefault();
-      const source=document.getElementById("newObjectSource").value;if(!source)return;
-      const customName=(document.getElementById("newObjectName")?.value||"").trim();
       const parentId=(document.getElementById("newObjectParent")?.value||"").trim();
-      const name=customName||source;
+      const parentObj=parentId?model.entityTypes.find(x=>x.id===parentId):null;
+      let name="", source="", desc="";
+      if(objMode==="kh"){
+        source=selectedKhTable;
+        if(!source){toast("Select a Knowledge Hub table");return}
+        name=(document.getElementById("newObjectName")?.value||"").trim()||source;
+        desc=`Define what ${name} means in this catalog.`;
+      }else{
+        name=(document.getElementById("newCustomEntityName")?.value||"").trim();
+        if(!name){toast("Enter a new entity name");document.getElementById("newCustomEntityName")?.focus();return}
+        desc=(document.getElementById("newCustomEntityDesc")?.value||"").trim()||`Define what ${name} means in this catalog.`;
+        const tableName=name.replace(/[^A-Za-z0-9]/g,"")||"CustomEntity";
+        source=parentObj?parentObj.sourceObject:tableName;
+        if(!sourceCatalog[source]){
+          const pk=`${slug(name).replace(/-/g,"_")}_id`;
+          sourceCatalog[source]=[{name:pk,type:"string",std:false},{name:"created_at",type:"datetime",std:true},{name:"updated_at",type:"datetime",std:true}];
+        }
+      }
       let id=slug(name)||"entity",n=2;
       while(model.entityTypes.some(e=>e.id===id))id=`${slug(name)}-${n++}`;
       const title=s=>s.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
-      const parentObj=parentId?model.entityTypes.find(x=>x.id===parentId):null;
       const inhFieldNames=new Set(parentObj?inheritedProperties({id,parentEntity:parentId}).map(x=>x.prop.field):[]);
-      const entity={
-        id,name,layer:"Domain",parentEntity:parentId||"",
-        description:`Define what ${name} means in this catalog.`,aliases:[],sourceObject:source,
-        properties:(sourceCatalog[source]||[]).filter(f=>!inhFieldNames.has(f.name)).map(f=>({id:slug(f.name).replace(/-/g,""),name:title(f.name),field:f.name,sourceType:"kh_field",type:f.type,status:"Draft",pii:Boolean(f.pii),identifier:f.name==="id"||f.name.endsWith("_id"),definition:"Add a business definition for this property.",aliases:[]}))
-      };
+      const props=(objMode==="new"&&parentObj)?[]:(sourceCatalog[source]||[]).filter(f=>!inhFieldNames.has(f.name)&&f.name!=="created_at"&&f.name!=="updated_at").map(f=>({id:slug(f.name).replace(/-/g,""),name:title(f.name),field:f.name,sourceType:"kh_field",type:f.type,status:"Draft",pii:Boolean(f.pii),identifier:f.name==="id"||f.name.endsWith("_id"),definition:"Add a business definition for this property.",aliases:[]}));
+      const entity={id,name,layer:"Domain",parentEntity:parentId||"",description:desc,aliases:[],sourceObject:source,properties:props};
       model.entityTypes.push(entity);
-      recordAudit(`Added entity ${name} (KH ${source}${parentObj?`, child of ${parentObj.name}`:""}) to ${model.name}`);
+      recordAudit(`Added entity ${name} (${objMode==="kh"?`KH ${source}`:`New table ${source}`}${parentObj?`, subtype of ${parentObj.name}`:""}) to ${model.name}`);
       selectedEntity=entity.id;selectedProperty=null;selectedRelationship=null;activeTab="properties";
       document.getElementById("objectModal").classList.remove("show");render();
       toast(`${name} added${parentObj?` under ${parentObj.name}`:""}.`);
